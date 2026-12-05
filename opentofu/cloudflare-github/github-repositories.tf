@@ -122,11 +122,6 @@ locals {
       visibility  = "private"
       topics      = ["brew", "casks", "formulae", "homebrew", "lovable", "packages", "tracker", "watch"]
     }
-    "cheatsheet_atom" = {
-      name        = "cheatsheet-atom"
-      description = "Atom Keyboard Shortcuts Cheatsheet"
-      topics      = ["atom", "cheatsheet", "cheatsheet-atom", "latex", "public"]
-    }
     "cheatsheet_macos" = {
       name        = "cheatsheet-macos"
       description = "MacOS Keyboard Shortcuts"
