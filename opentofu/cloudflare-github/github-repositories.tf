@@ -28,7 +28,7 @@ locals {
       name         = "container-image-scans"
       description  = "Container image scans"
       homepage_url = "https://ruzickap.github.io/container-image-scans/"
-      topics       = ["container", "container-image", "container-security", "cve", "image", "public", "security", "vulnerability"]
+      topics       = ["ai-generated", "container", "container-image", "container-security", "cve", "image", "public", "security", "vulnerability"]
       # deploy-web.yml publishes the dashboard to the gh-pages branch
       pages = {
         branch = "gh-pages"
