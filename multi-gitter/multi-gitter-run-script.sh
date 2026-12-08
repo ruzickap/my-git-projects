@@ -124,10 +124,6 @@ case "${REPOSITORY}" in
     checkout_files ".mega-linter.yml"
     megalinter_flavor all
     ;;
-  ruzickap/cheatsheet-*)
-    copy_defaults "${GH_REPO_DEFAULTS_BASE}/latex"
-    megalinter_flavor all
-    ;;
   ruzickap/claude-courses)
     megalinter_flavor python
     ;;
@@ -137,9 +133,9 @@ case "${REPOSITORY}" in
     megalinter_flavor all
     ;;
   ruzickap/cv)
-    copy_defaults "${GH_REPO_DEFAULTS_BASE}/latex"
+    # Own release-please.yml: builds the LaTeX PDF for the release
     # Default documentation flavor - "all" does not fit on the private repo runner disk (LATEX_CHKTEX disabled)
-    checkout_files ".mega-linter.yml"
+    checkout_files ".github/workflows/release-please.yml" ".mega-linter.yml"
     ;;
   ruzickap/gha-test)
     remove_files ".github/workflows/pr-slack-notification.yml"

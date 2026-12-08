@@ -122,16 +122,6 @@ locals {
       visibility  = "private"
       topics      = ["brew", "casks", "formulae", "homebrew", "lovable", "packages", "tracker", "watch"]
     }
-    "cheatsheet_macos" = {
-      name        = "cheatsheet-macos"
-      description = "MacOS Keyboard Shortcuts"
-      topics      = ["cheatsheet", "cheatsheet-mscos", "latex", "macos", "public"]
-    }
-    "cheatsheet_systemd" = {
-      name        = "cheatsheet-systemd"
-      description = "Cheatsheet for systemd"
-      topics      = ["cheatsheet", "cheatsheet-systemd", "latex", "public", "systemd"]
-    }
     "cks_notes" = {
       name        = "cks-notes"
       description = "CKS Notes"
