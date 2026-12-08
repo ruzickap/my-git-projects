@@ -80,11 +80,9 @@ The script handles different repository types:
 1. **Action repositories** (`ruzickap/action-*`) - GitHub Action templates
 2. **Ansible repositories** (`ruzickap/ansible-*`) - Ansible playbook
    configurations
-3. **LaTeX repositories** (`ruzickap/cheatsheet-*`, `ruzickap/cv`) - LaTeX
-   document templates
-4. **Hugo repositories** (`ruzickap/petr.ruzicka.dev`, `ruzickap/xvx.cz`) -
+3. **Hugo repositories** (`ruzickap/petr.ruzicka.dev`, `ruzickap/xvx.cz`) -
    Hugo site configurations
-5. **Special repositories** - Custom handling for specific repositories
+4. **Special repositories** - Custom handling for specific repositories
 
 ## Configuration
 
