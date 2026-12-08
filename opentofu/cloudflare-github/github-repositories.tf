@@ -122,11 +122,6 @@ locals {
       visibility  = "private"
       topics      = ["brew", "casks", "formulae", "homebrew", "lovable", "packages", "tracker", "watch"]
     }
-    "cks_notes" = {
-      name        = "cks-notes"
-      description = "CKS Notes"
-      topics      = ["cks", "cks-exam", "cks-exam-preparation", "k8s", "k8s-security", "kubernetes", "notes", "public", "security"]
-    }
     "cv" = {
       name        = "cv"
       description = "My CV in LaTeX"
@@ -222,11 +217,6 @@ locals {
         branch = "gh-pages"
       }
       topics = ["personal-site", "personal-website", "web", "website"]
-    }
-    "test_usb_stick_for_tv" = {
-      name        = "test_usb_stick_for_tv"
-      description = "This script stores testing videos/music/pictures on your USB stick, which can be used for testing TVs"
-      topics      = ["android-tv", "test", "testing", "testing-tools", "testing-tvs", "tv", "usb"]
     }
     "xvx_cz" = {
       name         = "xvx.cz"
