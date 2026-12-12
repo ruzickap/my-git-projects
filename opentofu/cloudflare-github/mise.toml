@@ -1,6 +1,6 @@
 [tools]
 opentofu = "1.13.11"
-fnox = "1.51.0"
+fnox = "1.52.0"
 
 [env]
 AWS_PROFILE = "my-aws"
