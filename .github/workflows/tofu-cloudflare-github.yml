@@ -82,6 +82,8 @@ jobs:
           comment-pr: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'never' || 'always' }}
           expand-diff: true
           plan-encrypt: ${{ secrets.TF_VAR_OPENTOFU_ENCRYPTION_PASSPHRASE }}
+          # Stale saved plan (e.g. manual apply after the merge-time apply) - apply a new plan if it has the same diff
+          plan-parity: true
           retention-days: 7
           tool: tofu
           working-directory: opentofu/cloudflare-github
