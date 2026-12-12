@@ -87,6 +87,8 @@ resource "oci_objectstorage_bucket" "opentofu_state" {
     owner      = local.my_email
     repository = "https://github.com/ruzickap/my-git-projects/tree/main/opentofu/oci"
   }
+  # Destroy the bucket before the S3 key - a failed delete (bucket not empty) keeps the key for its users
+  depends_on = [oci_identity_customer_secret_key.opentofu_state]
 
   lifecycle {
     precondition {

@@ -41,7 +41,9 @@ Store with the `MY_AWS_AWS_ROLE_TO_ASSUME` OIDC role. A manual run with
 `action: apply` runs a fresh `tofu apply -auto-approve` of `main` - use it
 after a `Saved plan is stale` failure. A manual run with `action: destroy`
 runs `tofu apply -destroy -auto-approve` - it deletes all resources of this
-module without a confirmation.
+module without a confirmation. To retire the module permanently, remove
+`opentofu/oci` and `tofu-oci.yml` in a PR after the destroy - otherwise the
+weekly drift check reports the missing resources.
 
 ### Authentication
 
