@@ -77,6 +77,8 @@ jobs:
       - uses: op5dev/tf-via-pr@e9a2a7713c2b210c6fe6c9668121ea7e2c7e351a # v13.7.11
         id: tofu
         with:
+          # Manual apply: fresh plan + apply of main - the saved PR plan was already used by the merge-time apply
+          arg-auto-approve: ${{ inputs.action == 'apply' }}
           arg-lock: ${{ github.event_name == 'push' || contains(github.event.pull_request.labels.*.name, 'tofu-apply') || inputs.action == 'apply' }}
           command: ${{ (github.event_name == 'push' || contains(github.event.pull_request.labels.*.name, 'tofu-apply') || inputs.action == 'apply') && 'apply' || 'plan' }}
           comment-pr: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'never' || 'always' }}

@@ -102,7 +102,10 @@ KeePassXC (see below); with mise active, just run `tofu init` and `tofu plan` /
 - On push to `main`, `tf-via-pr` applies the plan saved on the merged PR - a
   direct push (no PR) has no plan and fails. Renovate therefore merges
   provider bumps there as one grouped PR per module (`packageRules` in
-  `.github/renovate-global.json5`).
+  `.github/renovate-global.json5`). The merge-time apply also fails with
+  `Saved plan is stale` when another apply ran after the plan (e.g. a PR
+  labeled `tofu-apply`); a manual run with `action: apply` runs a fresh
+  `tofu apply -auto-approve` of `main` (no saved plan) - use it to recover.
 - Only one `tofu-cloudflare-github` plan should run at a time: parallel plans
   hit UptimeRobot's API rate limit (HTTP 429). The workflow plans on label
   events only for the `tofu-apply` / `tofu-plan` labels.

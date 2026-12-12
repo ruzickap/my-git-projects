@@ -37,7 +37,9 @@ State is stored in the AWS S3 bucket managed by [`opentofu/aws`](../aws/),
 requests, applies on push to `main` (the plan saved on the merged PR) or on
 PRs labeled `tofu-apply`, and runs a weekly drift check that opens the issue
 `OpenTofu OCI drift detected`. It reads `OCI_PRIVATE_KEY` from SSM Parameter
-Store with the `MY_AWS_AWS_ROLE_TO_ASSUME` OIDC role.
+Store with the `MY_AWS_AWS_ROLE_TO_ASSUME` OIDC role. A manual run with
+`action: apply` runs a fresh `tofu apply -auto-approve` of `main` - use it
+after a `Saved plan is stale` failure.
 
 ### Authentication
 
