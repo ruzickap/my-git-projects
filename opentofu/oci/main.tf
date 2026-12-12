@@ -89,7 +89,6 @@ resource "oci_objectstorage_bucket" "opentofu_state" {
   }
 
   lifecycle {
-    prevent_destroy = true
     precondition {
       condition     = contains([for r in data.oci_identity_region_subscriptions.this.region_subscriptions : r.region_name if r.is_home_region], local.oci_region)
       error_message = "Region \"${local.oci_region}\" is not the home region of the tenancy - Always Free Object Storage is available only there"

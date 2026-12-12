@@ -39,7 +39,9 @@ PRs labeled `tofu-apply`, and runs a weekly drift check that opens the issue
 `OpenTofu OCI drift detected`. It reads `OCI_PRIVATE_KEY` from SSM Parameter
 Store with the `MY_AWS_AWS_ROLE_TO_ASSUME` OIDC role. A manual run with
 `action: apply` runs a fresh `tofu apply -auto-approve` of `main` - use it
-after a `Saved plan is stale` failure.
+after a `Saved plan is stale` failure. A manual run with `action: destroy`
+runs `tofu apply -destroy -auto-approve` - it deletes all resources of this
+module without a confirmation.
 
 ### Authentication
 
@@ -80,7 +82,9 @@ provider converts them back to line breaks.
 
 - `NoPublicAccess`, Oracle-managed encryption key
 - Versioning enabled, `Standard` storage tier, auto tiering disabled
-- `prevent_destroy` lifecycle protection
+- No `prevent_destroy` - `tofu destroy` deletes it, but OCI refuses to delete
+  a bucket with objects: delete all objects **and their old versions** first
+  (the state files of the projects using it are lost)
 - Created in the tenancy root compartment
 
 ### Customer Secret Key (`opentofu-state-s3-backend`)
@@ -149,6 +153,7 @@ cd opentofu/oci || exit
 mise run init
 mise run plan
 mise run apply
+mise run destroy
 mise run tofu output
 ```
 
@@ -158,6 +163,7 @@ Without mise:
 export AWS_PROFILE=my-aws
 fnox exec -- tofu init
 fnox exec -- tofu apply
+fnox exec -- tofu destroy
 ```
 
 ## Use the Bucket as a Backend
