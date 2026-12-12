@@ -113,6 +113,15 @@
       platformAutomerge: false,
     },
     {
+      // Same as above - tofu-oci.yml applies the plan saved on the PR
+      description: "Merge OpenTofu oci provider updates as a PR after the tofu plan check passes",
+      matchManagers: ["terraform"],
+      matchFileNames: ["opentofu/oci/**"],
+      automergeType: "pr",
+      groupName: "opentofu oci",
+      platformAutomerge: false,
+    },
+    {
       // No release timestamps here; skip to silence the warning. ghcr.io/quay.io
       // still warn: matching "docker" would drop the Docker Hub cooldown too.
       description: "Skip minimumReleaseAge for git-based datasources without timestamps",

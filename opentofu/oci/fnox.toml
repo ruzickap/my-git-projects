@@ -1,0 +1,6 @@
+[providers]
+ps = { type = "aws-ps", profile = "my-aws", region = "eu-central-1" }
+
+[secrets]
+OCI_PRIVATE_KEY = { provider = "ps", value = "/account/oci/ruzickap/api-key/oci_private_key", if_missing = "error" }
+TF_VAR_opentofu_encryption_passphrase = { provider = "ps", value = "/github/ruzickap/my-git-projects/actions-secrets/TF_VAR_opentofu_encryption_passphrase", if_missing = "error" }

@@ -14,7 +14,8 @@ This project provisions and manages:
   managed by `local_sensitive_file` resources; any external drift is detected and
   corrected on the next `tofu apply`
 - **S3 Bucket** - `ruzickap-my-git-projects-opentofu-state-files` for
-  OpenTofu remote state storage (used by `cloudflare-github` module)
+  OpenTofu remote state storage (used by `cloudflare-github` and `oci`
+  modules)
 - **Budget Alert** - monthly $2 USD cost budget with email notifications at
   50% actual and 100% actual spend
 - **GitHub Actions OIDC** - OpenID Connect identity provider and
@@ -77,8 +78,8 @@ and written to the `[my-aws]` profile in `~/.aws/credentials`.
 
 ### S3 Bucket (`ruzickap-my-git-projects-opentofu-state-files`)
 
-Stores OpenTofu state files for the `cloudflare-github` module. Configured
-with:
+Stores OpenTofu state files for the `cloudflare-github` and `oci` modules.
+Configured with:
 
 - **Versioning** - enabled (allows state recovery)
 - **Encryption** - SSE-S3 (AES-256), AWS default since January 2023

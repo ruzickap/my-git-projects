@@ -1,0 +1,128 @@
+---
+# GitHub Actions workflow for OpenTofu infrastructure provisioning
+# Manages the OCI Object Storage bucket for OpenTofu state files
+name: tofu-oci
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "Action to perform"
+        required: true
+        default: "plan"
+        type: choice
+        options:
+          - plan
+          - apply
+          - drift
+  pull_request:
+    types: [opened, reopened, synchronize, labeled]
+    paths:
+      - opentofu/oci/**
+      - "!opentofu/oci/README.md"
+      # Local tooling only (mise + fnox), CI does not use them
+      - "!opentofu/oci/fnox.toml"
+      - "!opentofu/oci/mise.toml"
+  push:
+    branches: [main]
+    paths:
+      - opentofu/oci/**
+      - "!opentofu/oci/README.md"
+      - "!opentofu/oci/fnox.toml"
+      - "!opentofu/oci/mise.toml"
+  schedule:
+    - cron: "0 1 * * 0"
+
+permissions: {}
+
+env:
+  AWS_REGION: "eu-central-1"
+  TF_VAR_opentofu_encryption_passphrase: ${{ secrets.TF_VAR_OPENTOFU_ENCRYPTION_PASSPHRASE }}
+
+jobs:
+  tofu-oci:
+    runs-on: ubuntu-26.04-arm
+    # Queue runs instead of failing on the state lock (use_lockfile)
+    concurrency:
+      group: tofu-oci
+      cancel-in-progress: false
+    # Label events plan only for the tofu labels (Renovate adds 3 labels to each PR)
+    if: github.event.action != 'labeled' || github.event.label.name == 'tofu-apply' || github.event.label.name == 'tofu-plan'
+    permissions:
+      actions: read # Required to identify workflow run.
+      checks: write # Required to add status summary.
+      contents: read # Required to checkout repository.
+      id-token: write # Required to assume AWS role via OIDC.
+      issues: write # Required to open issue on drift.
+      pull-requests: write # Required to add PR comment.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Remove tofu labels from PR
+        if: github.event_name == 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh pr edit "${{ github.event.pull_request.number }}" --remove-label tofu-apply --remove-label tofu-plan
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ secrets.MY_AWS_AWS_ROLE_TO_ASSUME }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      # Same SSM parameter as fnox.toml - one line PEM (literal \n), the oci provider converts it
+      - name: Get OCI private key from SSM Parameter Store
+        run: |
+          OCI_PRIVATE_KEY=$(aws ssm get-parameter --name /account/oci/ruzickap/api-key/oci_private_key --with-decryption --query Parameter.Value --output text)
+          echo "::add-mask::${OCI_PRIVATE_KEY}"
+          echo "OCI_PRIVATE_KEY=${OCI_PRIVATE_KEY}" >> "${GITHUB_ENV}"
+
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
+        with:
+          tofu_wrapper: false
+
+      - uses: op5dev/tf-via-pr@e9a2a7713c2b210c6fe6c9668121ea7e2c7e351a # v13.7.11
+        id: tofu
+        with:
+          arg-lock: ${{ github.event_name == 'push' || contains(github.event.pull_request.labels.*.name, 'tofu-apply') || inputs.action == 'apply' }}
+          command: ${{ (github.event_name == 'push' || contains(github.event.pull_request.labels.*.name, 'tofu-apply') || inputs.action == 'apply') && 'apply' || 'plan' }}
+          comment-pr: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'never' || 'always' }}
+          expand-diff: true
+          plan-encrypt: ${{ secrets.TF_VAR_OPENTOFU_ENCRYPTION_PASSPHRASE }}
+          retention-days: 7
+          tool: tofu
+          working-directory: opentofu/oci
+
+      - name: Open issue on drift
+        if: (github.event_name == 'schedule' || inputs.action == 'drift') && steps.tofu.outputs.exitcode != 0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TOFU_OUTPUTS_DIFF: ${{ steps.tofu.outputs.diff }}
+          TOFU_OUTPUTS_RUN: ${{ steps.tofu.outputs.run-url }}
+          TOFU_OUTPUTS_RESULT: ${{ steps.tofu.outputs.result }}
+        run: |
+          BODY="
+          ### Diff of changes
+
+          [View log.](${TOFU_OUTPUTS_RUN})
+
+          \`\`\`diff
+          ${TOFU_OUTPUTS_DIFF}
+          \`\`\`
+
+          \`\`\`hcl
+          ${TOFU_OUTPUTS_RESULT}
+          \`\`\`
+          "
+          # Title must not contain "Configuration drift detected" - tofu-cloudflare-github.yml searches for it
+          TITLE="OpenTofu OCI drift detected"
+          # Comment on the open drift issue instead of opening a new one every week
+          ISSUE=$(gh issue list --state open --search "in:title \"${TITLE}\"" --json number --jq '.[0].number // empty')
+          if [[ -n "${ISSUE}" ]]; then
+            gh issue comment "${ISSUE}" --body "${BODY}"
+          else
+            gh issue create --title "${TITLE}" --body "${BODY}"
+          fi
