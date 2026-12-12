@@ -54,6 +54,11 @@ locals {
       description = "MegaLinter custom flavor bundling the linters used across my repositories"
       topics      = ["custom-flavor", "docker", "github-action", "github-actions", "linter", "linters", "linting", "megalinter"]
     }
+    "my_oci_infra" = {
+      name        = "my-oci-infra"
+      description = "Infrastructure as Code for Oracle Cloud Infrastructure (OCI)"
+      topics      = ["infrastructure-as-code", "k8s", "kubernetes", "oci", "oke", "opentofu", "oracle-cloud", "terraform"]
+    }
     "my_stocks" = {
       name        = "my-stocks"
       description = "AI-powered analysis of my Interactive Brokers portfolio transactions"
