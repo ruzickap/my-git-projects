@@ -42,10 +42,6 @@ env:
 jobs:
   tofu-oci:
     runs-on: ubuntu-26.04-arm
-    # Queue runs instead of failing on the state lock (use_lockfile)
-    concurrency:
-      group: tofu-oci
-      cancel-in-progress: false
     # Label events plan only for the tofu labels (Renovate adds 3 labels to each PR)
     if: github.event.action != 'labeled' || github.event.label.name == 'tofu-apply' || github.event.label.name == 'tofu-plan'
     permissions:
@@ -88,6 +84,8 @@ jobs:
         id: tofu
         with:
           arg-lock: ${{ github.event_name == 'push' || contains(github.event.pull_request.labels.*.name, 'tofu-apply') || inputs.action == 'apply' }}
+          # Parallel runs wait for the state lock (use_lockfile) instead of failing
+          arg-lock-timeout: 10m
           command: ${{ (github.event_name == 'push' || contains(github.event.pull_request.labels.*.name, 'tofu-apply') || inputs.action == 'apply') && 'apply' || 'plan' }}
           comment-pr: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'never' || 'always' }}
           expand-diff: true
