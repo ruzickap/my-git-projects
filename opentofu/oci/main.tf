@@ -142,6 +142,76 @@ resource "oci_identity_customer_secret_key" "opentofu_state" {
 }
 
 ################################################################################
+# GitHub Actions OIDC - Workload Identity Federation (GitHub JWT -> OCI RPST)
+################################################################################
+
+data "oci_identity_domains" "default" {
+  compartment_id = local.oci_tenancy_ocid
+  type           = "DEFAULT"
+}
+
+locals {
+  identity_domain_url = one(data.oci_identity_domains.default.domains).url
+}
+
+# OAuth client allowed to call the token exchange - no admin roles, RPST permissions come only from IAM policies
+resource "oci_identity_domains_app" "github_actions" {
+  idcs_endpoint   = local.identity_domain_url
+  display_name    = "github-actions-token-exchange"
+  description     = "GitHub Actions OIDC token exchange (Workload Identity Federation) - https://github.com/ruzickap/my-git-projects/tree/main/opentofu/oci"
+  schemas         = ["urn:ietf:params:scim:schemas:oracle:idcs:App"]
+  active          = true
+  client_type     = "confidential"
+  is_oauth_client = true
+  allowed_grants  = ["client_credentials"]
+
+  based_on_template {
+    value = "CustomWebAppTemplateId"
+  }
+}
+
+# One trust per issuer in a domain - shared by all ruzickap repositories, the IAM policies select the repository
+resource "oci_identity_domains_identity_propagation_trust" "github_actions" {
+  idcs_endpoint          = local.identity_domain_url
+  name                   = "github-actions"
+  description            = "GitHub Actions OIDC tokens of the ruzickap repositories"
+  schemas                = ["urn:ietf:params:scim:schemas:oracle:idcs:IdentityPropagationTrust"]
+  type                   = "JWT"
+  issuer                 = "https://token.actions.githubusercontent.com"
+  public_key_endpoint    = "https://token.actions.githubusercontent.com/.well-known/jwks"
+  active                 = true
+  subject_type           = "Resource"
+  allow_impersonation    = true
+  impersonating_resource = "github_actions"
+  # IAM policies select the repository with request.principal.ext_repository
+  claim_propagations = ["ext_repository"]
+  oauth_clients      = [oci_identity_domains_app.github_actions.name]
+
+  claim_validations {
+    name  = "repository_owner"
+    value = "ruzickap"
+  }
+
+  # Only tokens requested for OCI - a GitHub token issued for another service is rejected
+  claim_validations {
+    name  = "aud"
+    value = "https://cloud.oracle.com"
+  }
+}
+
+# ruzickap/my-oci-infra (OKE) - no IAM permissions, so the workflows can not raise their own privileges
+# inspect (not read) all-resources - no access to secret contents or objects outside the managed families
+resource "oci_identity_policy" "github_actions_my_oci_infra" {
+  compartment_id = local.oci_tenancy_ocid
+  name           = "github-actions-ruzickap-my-oci-infra"
+  description    = "GitHub Actions of ruzickap/my-oci-infra (OIDC token exchange)"
+  statements = [
+    for permission in ["inspect all-resources", "manage cluster-family", "manage instance-family", "manage virtual-network-family", "manage volume-family"] :
+    "Allow any-user to ${permission} in tenancy where all {request.principal.type = 'identityfederateddomainapp', request.principal.ext_repository = 'ruzickap/my-oci-infra'}"
+  ]
+}
+
+################################################################################
 # Budget - Cost Alert (Budgets are free)
 ################################################################################
 
@@ -189,5 +259,20 @@ output "s3_access_key_id" {
 output "s3_secret_access_key" {
   description = "Secret of the Customer Secret Key (AWS_SECRET_ACCESS_KEY for the s3 backend)"
   value       = oci_identity_customer_secret_key.opentofu_state.key
+  sensitive   = true
+}
+
+output "github_actions_oidc_config" {
+  description = "OCI provider Workload Identity Federation settings for GitHub Actions (OCI_TOKEN_EXCHANGE_* environment variables)"
+  value = {
+    domain_url    = local.identity_domain_url
+    client_id     = oci_identity_domains_app.github_actions.name
+    resource_type = oci_identity_domains_identity_propagation_trust.github_actions.impersonating_resource
+  }
+}
+
+output "github_actions_oidc_client_secret" {
+  description = "Client secret of the token exchange OAuth client (OCI_TOKEN_EXCHANGE_CLIENT_SECRET)"
+  value       = oci_identity_domains_app.github_actions.client_secret
   sensitive   = true
 }
