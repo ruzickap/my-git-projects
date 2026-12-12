@@ -83,6 +83,8 @@ jobs:
       - uses: op5dev/tf-via-pr@e9a2a7713c2b210c6fe6c9668121ea7e2c7e351a # v13.7.11
         id: tofu
         with:
+          # Manual apply: fresh plan + apply of main - the saved PR plan was already used by the merge-time apply
+          arg-auto-approve: ${{ inputs.action == 'apply' }}
           arg-lock: ${{ github.event_name == 'push' || contains(github.event.pull_request.labels.*.name, 'tofu-apply') || inputs.action == 'apply' }}
           # Parallel runs wait for the state lock (use_lockfile) instead of failing
           arg-lock-timeout: 10m
@@ -90,8 +92,6 @@ jobs:
           comment-pr: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'never' || 'always' }}
           expand-diff: true
           plan-encrypt: ${{ secrets.TF_VAR_OPENTOFU_ENCRYPTION_PASSPHRASE }}
-          # Stale saved plan (e.g. manual apply after the merge-time apply) - apply a new plan if it has the same diff
-          plan-parity: true
           retention-days: 7
           tool: tofu
           working-directory: opentofu/oci
