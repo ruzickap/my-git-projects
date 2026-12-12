@@ -16,6 +16,9 @@ This project provisions and manages:
   rules
 - **Customer Secret Key** - S3 compatible access key for the OpenTofu `s3`
   backend
+- **GitHub Actions OIDC** - token exchange OAuth client, Identity
+  Propagation Trust and IAM policies for GitHub Actions without OCI API keys
+  (Workload Identity Federation)
 - **Budget Alert** - e-mail alert on any actual cost
 
 State is stored in the AWS S3 bucket managed by [`opentofu/aws`](../aws/),
@@ -72,11 +75,13 @@ provider converts them back to line breaks.
 
 ### Outputs
 
-| Name                   | Sensitive | Description                                   |
-|------------------------|-----------|-----------------------------------------------|
-| `s3_backend_config`    | No        | OpenTofu `s3` backend settings for the bucket |
-| `s3_access_key_id`     | No        | Customer Secret Key ID (`AWS_ACCESS_KEY_ID`)  |
-| `s3_secret_access_key` | Yes       | Customer Secret Key (`AWS_SECRET_ACCESS_KEY`) |
+| Name                                | Sensitive | Description                                      |
+|-------------------------------------|-----------|--------------------------------------------------|
+| `s3_backend_config`                 | No        | OpenTofu `s3` backend settings for the bucket    |
+| `s3_access_key_id`                  | No        | Customer Secret Key ID (`AWS_ACCESS_KEY_ID`)     |
+| `s3_secret_access_key`              | Yes       | Customer Secret Key (`AWS_SECRET_ACCESS_KEY`)    |
+| `github_actions_oidc_config`        | No        | Token exchange settings (`OCI_TOKEN_EXCHANGE_*`) |
+| `github_actions_oidc_client_secret` | Yes       | Token exchange OAuth client secret               |
 
 ## Managed Resources
 
@@ -94,6 +99,27 @@ provider converts them back to line breaks.
 - S3 compatible credentials of the OCI user (max. 2 keys per user)
 - The secret is returned only on create and kept in the encrypted state
 
+### GitHub Actions OIDC (`github-actions`)
+
+GitHub Actions workflows exchange their OIDC token for a short-lived OCI
+Resource Principal Session Token (RPST) - the `oci` provider does it with
+`auth = "WorkloadIdentityFederation"` (`OCI_AUTH` and `OCI_TOKEN_EXCHANGE_*`
+environment variables):
+
+- **OAuth client** `github-actions-token-exchange` in the `Default` identity
+  domain - only calls the token exchange, no admin roles
+- **Identity Propagation Trust** `github-actions` - issuer
+  `https://token.actions.githubusercontent.com` (one trust per issuer in a
+  domain, shared by all repositories), only for `repository_owner`
+  `ruzickap`, resource type `github_actions`, propagates the `repository`
+  claim
+- **IAM policy** per repository - `request.principal.type =
+  'identityfederateddomainapp'` and `request.principal.ext_repository`:
+  - `github-actions-ruzickap-my-oci-infra` - OKE in
+    [`ruzickap/my-oci-infra`](https://github.com/ruzickap/my-oci-infra)
+    (`read all-resources`, `manage` cluster, instance, virtual network and
+    volume families - no IAM)
+
 ### Budget Alert (`monthly-account-budget`)
 
 - Monthly budget of 1 (currency of the account) for the whole tenancy
@@ -108,7 +134,8 @@ tier:
   the **home region** only - a precondition fails the plan if `oci_region`
   is not the home region of the tenancy
 - Old object versions are deleted after 90 days to keep the storage low
-- IAM policies, Customer Secret Keys and Budgets are free
+- IAM policies, Customer Secret Keys, Budgets and the apps and trusts of
+  the `Default` (free) identity domain are free
 
 ## Prerequisites
 
