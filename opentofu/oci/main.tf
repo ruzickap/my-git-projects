@@ -191,6 +191,12 @@ resource "oci_identity_domains_identity_propagation_trust" "github_actions" {
     name  = "repository_owner"
     value = "ruzickap"
   }
+
+  # Only tokens requested for OCI - a GitHub token issued for another service is rejected
+  claim_validations {
+    name  = "aud"
+    value = "https://cloud.oracle.com"
+  }
 }
 
 # ruzickap/my-oci-infra (OKE) - no IAM permissions, so the workflows can not raise their own privileges

@@ -111,8 +111,8 @@ environment variables):
 - **Identity Propagation Trust** `github-actions` - issuer
   `https://token.actions.githubusercontent.com` (one trust per issuer in a
   domain, shared by all repositories), only for `repository_owner`
-  `ruzickap`, resource type `github_actions`, propagates the `repository`
-  claim
+  `ruzickap` and audience `https://cloud.oracle.com`, resource type
+  `github_actions`, propagates the `repository` claim
 - **IAM policy** per repository - `request.principal.type =
   'identityfederateddomainapp'` and `request.principal.ext_repository`:
   - `github-actions-ruzickap-my-oci-infra` - OKE in
