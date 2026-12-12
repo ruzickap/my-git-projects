@@ -14,8 +14,8 @@ This is **not** an application. It is the owner's personal control plane:
   the next multi-gitter run, not just this one.
 - `multi-gitter/` - the engine that distributes `gh-repo-defaults/`
   (`config.yaml` + `multi-gitter-run-script.sh`).
-- `opentofu/` - two independent OpenTofu root modules managing the owner's
-  real AWS / Cloudflare / GitHub / UptimeRobot infrastructure.
+- `opentofu/` - three independent OpenTofu root modules managing the owner's
+  real AWS / Cloudflare / GitHub / OCI / UptimeRobot infrastructure.
 - `cloudformation/gh-action-iam-role-oidc.yaml` - OIDC provider and
   `GitHubOidcFederatedRole` for the separate RUZICKA_SBX01 AWS account,
   deployed manually by `aws-cloudformation-gh-action.yml`. Not the same
@@ -72,6 +72,12 @@ KeePassXC (see below); with mise active, just run `tofu init` and `tofu plan` /
 - `opentofu/cloudflare-github/` - **encrypted** S3 remote state (AES-GCM via
   PBKDF2). Requires `TF_VAR_opentofu_encryption_passphrase`; without it `tofu
   init` against existing state will fail.
+- `opentofu/oci/` - OCI Object Storage bucket for state files of other code
+  (S3 compatible API). Same S3 backend, passphrase and fnox/mise tasks as
+  `cloudflare-github`; the OCI API private key (`OCI_PRIVATE_KEY`) comes from
+  SSM `/account/oci/ruzickap/api-key/oci_private_key` (one-line PEM with
+  literal `\n`, synced from KeePassXC by `opentofu/aws`). CI:
+  `tofu-oci.yml`. Must stay in OCI Always Free (home region precondition).
 - Provider versions are **pinned exactly** in `main.tf` (e.g. `aws = 6.48.0`);
   Renovate bumps them. Keep `required_providers` blocks sorted (`keep-sorted`).
 - `opentofu/aws/` runs `tofu test` in CI (`tofu-aws-tests.yml`):
@@ -89,12 +95,13 @@ KeePassXC (see below); with mise active, just run `tofu init` and `tofu plan` /
 - The local `terraform_validate` pre-commit hook runs `terraform` by default,
   which can not read the encrypted `opentofu/aws` state - set
   `PCT_TFPATH=tofu` (as in CI).
-- CI applies `opentofu/cloudflare-github` automatically on push to `main` and
-  on PRs labeled `tofu-apply`; the weekly schedule runs a drift check that
-  opens an issue. Changing files there is a live infrastructure change.
+- CI applies `opentofu/cloudflare-github` (`tofu-cloudflare-github.yml`) and
+  `opentofu/oci` (`tofu-oci.yml`) automatically on push to `main` and on PRs
+  labeled `tofu-apply`; the weekly schedule runs a drift check that opens an
+  issue. Changing files there is a live infrastructure change.
 - On push to `main`, `tf-via-pr` applies the plan saved on the merged PR - a
   direct push (no PR) has no plan and fails. Renovate therefore merges
-  provider bumps there as one grouped PR (`packageRules` in
+  provider bumps there as one grouped PR per module (`packageRules` in
   `.github/renovate-global.json5`).
 - Only one `tofu-cloudflare-github` plan should run at a time: parallel plans
   hit UptimeRobot's API rate limit (HTTP 429). The workflow plans on label

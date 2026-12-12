@@ -1,0 +1,25 @@
+[tools]
+opentofu = "1.13.11"
+fnox = "1.51.0"
+
+# AWS credentials for the S3 backend and fnox
+[env]
+AWS_PROFILE = "my-aws"
+AWS_REGION = "eu-central-1"
+
+# fnox (fnox.toml) injects OCI_PRIVATE_KEY and TF_VAR_* secrets from AWS SSM Parameter Store
+[tasks.init]
+description = "Run tofu init with secrets from fnox"
+run = "fnox exec -- tofu init"
+
+[tasks.plan]
+description = "Run tofu plan with secrets from fnox"
+run = "fnox exec -- tofu plan"
+
+[tasks.apply]
+description = "Run tofu apply with secrets from fnox"
+run = "fnox exec -- tofu apply"
+
+[tasks.tofu]
+description = "Run any tofu command with secrets from fnox (mise run tofu output)"
+run = "fnox exec -- tofu"
