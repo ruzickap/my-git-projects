@@ -194,12 +194,13 @@ resource "oci_identity_domains_identity_propagation_trust" "github_actions" {
 }
 
 # ruzickap/my-oci-infra (OKE) - no IAM permissions, so the workflows can not raise their own privileges
+# inspect (not read) all-resources - no access to secret contents or objects outside the managed families
 resource "oci_identity_policy" "github_actions_my_oci_infra" {
   compartment_id = local.oci_tenancy_ocid
   name           = "github-actions-ruzickap-my-oci-infra"
   description    = "GitHub Actions of ruzickap/my-oci-infra (OIDC token exchange)"
   statements = [
-    for permission in ["read all-resources", "manage cluster-family", "manage instance-family", "manage virtual-network-family", "manage volume-family"] :
+    for permission in ["inspect all-resources", "manage cluster-family", "manage instance-family", "manage virtual-network-family", "manage volume-family"] :
     "Allow any-user to ${permission} in tenancy where all {request.principal.type = 'identityfederateddomainapp', request.principal.ext_repository = 'ruzickap/my-oci-infra'}"
   ]
 }

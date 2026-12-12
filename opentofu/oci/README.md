@@ -117,7 +117,7 @@ environment variables):
   'identityfederateddomainapp'` and `request.principal.ext_repository`:
   - `github-actions-ruzickap-my-oci-infra` - OKE in
     [`ruzickap/my-oci-infra`](https://github.com/ruzickap/my-oci-infra)
-    (`read all-resources`, `manage` cluster, instance, virtual network and
+    (`inspect all-resources`, `manage` cluster, instance, virtual network and
     volume families - no IAM)
 
 ### Budget Alert (`monthly-account-budget`)
