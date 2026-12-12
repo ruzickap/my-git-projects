@@ -66,11 +66,11 @@ provider converts them back to line breaks.
 
 ### Outputs
 
-| Name                   | Sensitive | Description                                       |
-|------------------------|-----------|---------------------------------------------------|
-| `s3_backend_config`    | No        | OpenTofu `s3` backend settings for the bucket     |
-| `s3_access_key_id`     | No        | Customer Secret Key ID (`AWS_ACCESS_KEY_ID`)      |
-| `s3_secret_access_key` | Yes       | Customer Secret Key (`AWS_SECRET_ACCESS_KEY`)     |
+| Name                   | Sensitive | Description                                   |
+|------------------------|-----------|-----------------------------------------------|
+| `s3_backend_config`    | No        | OpenTofu `s3` backend settings for the bucket |
+| `s3_access_key_id`     | No        | Customer Secret Key ID (`AWS_ACCESS_KEY_ID`)  |
+| `s3_secret_access_key` | Yes       | Customer Secret Key (`AWS_SECRET_ACCESS_KEY`) |
 
 ## Managed Resources
 
