@@ -20,6 +20,10 @@ run = "fnox exec -- tofu plan"
 description = "Run tofu apply with secrets from fnox"
 run = "fnox exec -- tofu apply"
 
+[tasks.destroy]
+description = "Run tofu destroy with secrets from fnox"
+run = "fnox exec -- tofu destroy"
+
 [tasks.tofu]
 description = "Run any tofu command with secrets from fnox (mise run tofu output)"
 run = "fnox exec -- tofu"
