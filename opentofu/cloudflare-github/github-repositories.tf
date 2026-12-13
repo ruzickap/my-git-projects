@@ -56,8 +56,8 @@ locals {
     }
     "my_oci_infra" = {
       name        = "my-oci-infra"
-      description = "Infrastructure as Code for Oracle Cloud Infrastructure (OCI)"
-      topics      = ["infrastructure-as-code", "k8s", "kubernetes", "oci", "oke", "opentofu", "oracle-cloud", "terraform"]
+      description = "Infrastructure as Code for Oracle Cloud Infrastructure (OCI) - Always Free Ubuntu VM managed by Terraform"
+      topics      = ["always-free", "infrastructure-as-code", "oci", "oracle-cloud", "terraform", "ubuntu", "virtual-machine"]
     }
     "my_stocks" = {
       name        = "my-stocks"

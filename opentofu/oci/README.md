@@ -1,24 +1,19 @@
 # OpenTofu - OCI
 
 OpenTofu Infrastructure as Code project managing an Oracle Cloud
-Infrastructure (OCI) Object Storage bucket for OpenTofu state files of other
-OpenTofu code (via the OCI S3 compatible API).
+Infrastructure (OCI) Object Storage bucket for state files of other Terraform
+code (via the native Terraform `oci` backend).
 
 ## Overview
 
 This project provisions and manages:
 
-- **Object Storage Bucket** - `ruzickap-my-git-projects-opentofu-state-files`
-  (private, versioned) for OpenTofu remote state storage
+- **Object Storage Bucket** - `ruzickap-my-oci-infra-state-files`
+  (private, versioned) for Terraform remote state storage (`oci` backend)
 - **Lifecycle Policy** - previous object versions deleted after 90 days,
   incomplete multipart uploads aborted after 7 days
 - **IAM Policy** - allows the Object Storage service to run the lifecycle
   rules
-- **Customer Secret Key** - S3 compatible access key for the OpenTofu `s3`
-  backend
-- **GitHub Actions OIDC** - token exchange OAuth client, Identity
-  Propagation Trust and IAM policies for GitHub Actions without OCI API keys
-  (Workload Identity Federation)
 - **Budget Alert** - e-mail alert on any actual cost
 
 State is stored in the AWS S3 bucket managed by [`opentofu/aws`](../aws/),
@@ -75,50 +70,25 @@ provider converts them back to line breaks.
 
 ### Outputs
 
-| Name                                | Sensitive | Description                                      |
-|-------------------------------------|-----------|--------------------------------------------------|
-| `s3_backend_config`                 | No        | OpenTofu `s3` backend settings for the bucket    |
-| `s3_access_key_id`                  | No        | Customer Secret Key ID (`AWS_ACCESS_KEY_ID`)     |
-| `s3_secret_access_key`              | Yes       | Customer Secret Key (`AWS_SECRET_ACCESS_KEY`)    |
-| `github_actions_oidc_config`        | No        | Token exchange settings (`OCI_TOKEN_EXCHANGE_*`) |
-| `github_actions_oidc_client_secret` | Yes       | Token exchange OAuth client secret               |
+| Name                       | Sensitive | Description                                     |
+|----------------------------|-----------|-------------------------------------------------|
+| `terraform_backend_config` | No        | Terraform `oci` backend settings for the bucket |
 
 ## Managed Resources
 
-### Object Storage Bucket (`ruzickap-my-git-projects-opentofu-state-files`)
+### Object Storage Bucket (`ruzickap-my-oci-infra-state-files`)
 
+- Terraform state files of other code - the native Terraform
+  [`oci` backend](https://developer.hashicorp.com/terraform/language/backend/oci)
+  (Terraform >= 1.12, OCI auth incl. Resource Principal, lock file, no static
+  keys). OpenTofu has no OCI backend - it would need the S3 compatible API
+  with a static Customer Secret Key, so there is none.
 - `NoPublicAccess`, Oracle-managed encryption key
 - Versioning enabled, `Standard` storage tier, auto tiering disabled
 - No `prevent_destroy` - `tofu destroy` deletes it, but OCI refuses to delete
   a bucket with objects: delete all objects **and their old versions** first
   (the state files of the projects using it are lost)
 - Created in the tenancy root compartment
-
-### Customer Secret Key (`opentofu-state-s3-backend`)
-
-- S3 compatible credentials of the OCI user (max. 2 keys per user)
-- The secret is returned only on create and kept in the encrypted state
-
-### GitHub Actions OIDC (`github-actions`)
-
-GitHub Actions workflows exchange their OIDC token for a short-lived OCI
-Resource Principal Session Token (RPST) - the `oci` provider does it with
-`auth = "WorkloadIdentityFederation"` (`OCI_AUTH` and `OCI_TOKEN_EXCHANGE_*`
-environment variables):
-
-- **OAuth client** `github-actions-token-exchange` in the `Default` identity
-  domain - only calls the token exchange, no admin roles
-- **Identity Propagation Trust** `github-actions` - issuer
-  `https://token.actions.githubusercontent.com` (one trust per issuer in a
-  domain, shared by all repositories), only for `repository_owner`
-  `ruzickap` and audience `https://cloud.oracle.com`, resource type
-  `github_actions`, propagates the `repository` claim
-- **IAM policy** per repository - `request.principal.type =
-  'identityfederateddomainapp'` and `request.principal.ext_repository`:
-  - `github-actions-ruzickap-my-oci-infra` - OKE in
-    [`ruzickap/my-oci-infra`](https://github.com/ruzickap/my-oci-infra)
-    (`inspect all-resources`, `manage` cluster, instance, virtual network and
-    volume families - no IAM)
 
 ### Budget Alert (`monthly-account-budget`)
 
@@ -134,8 +104,7 @@ tier:
   the **home region** only - a precondition fails the plan if `oci_region`
   is not the home region of the tenancy
 - Old object versions are deleted after 90 days to keep the storage low
-- IAM policies, Customer Secret Keys, Budgets and the apps and trusts of
-  the `Default` (free) identity domain are free
+- IAM policies and Budgets are free
 
 ## Prerequisites
 
@@ -195,37 +164,23 @@ fnox exec -- tofu apply
 fnox exec -- tofu destroy
 ```
 
-## Use the Bucket as a Backend
+## Use the Bucket as a Terraform Backend
 
-OpenTofu has no native OCI backend - use the `s3` backend with the values
-from `mise run tofu output s3_backend_config`:
+Terraform (>= 1.12) has a native `oci` backend - no static keys. Use the
+values from `mise run tofu output terraform_backend_config`:
 
 ```hcl
 terraform {
-  backend "s3" {
-    bucket                      = "ruzickap-my-git-projects-opentofu-state-files"
-    key                         = "my-project.tfstate"
-    region                      = "eu-frankfurt-1"
-    endpoints                   = { s3 = "https://<namespace>.compat.objectstorage.eu-frankfurt-1.oraclecloud.com" }
-    skip_credentials_validation = true
-    skip_region_validation      = true
-    skip_requesting_account_id  = true
-    skip_metadata_api_check     = true
-    skip_s3_checksum            = true
-    use_path_style              = true
+  backend "oci" {
+    bucket    = "ruzickap-my-oci-infra-state-files"
+    namespace = "<namespace>"
+    key       = "my-project.tfstate"
+    region    = "eu-frankfurt-1"
   }
 }
 ```
 
-Pass the credentials only to the backend - exported `AWS_ACCESS_KEY_ID` /
-`AWS_SECRET_ACCESS_KEY` would also be used by the AWS provider and AWS CLI:
-
-```bash
-OCI_DIR="${HOME}/git/my-git-projects/opentofu/oci"
-tofu init \
-  -backend-config="access_key=$(mise -C "${OCI_DIR}" run tofu output -raw s3_access_key_id)" \
-  -backend-config="secret_key=$(mise -C "${OCI_DIR}" run tofu output -raw s3_secret_access_key)"
-```
-
-`tofu init` saves the backend credentials in the git ignored
-`.terraform/terraform.tfstate` of that project.
+API key auth (default `auth = "ApiKey"`): `tenancy_ocid`, `user_ocid`,
+`fingerprint` in the backend block and the private key in the
+`OCI_private_key` environment variable (the backend reads `OCI_<attribute>`
+case-sensitively; literal `\n` are converted to line breaks).

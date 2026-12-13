@@ -34,12 +34,12 @@ locals {
   # User email address used for ownership
   my_email = "petr.ruzicka@gmail.com"
   # OCI API key auth (not secrets) - the private key comes from OCI_PRIVATE_KEY (fnox.toml)
-  oci_fingerprint  = "59:24:27:85:52:62:a2:39:16:d4:25:85:05:8d:61:3c"
+  oci_fingerprint  = "91:da:e3:83:a6:b5:45:8a:98:4d:93:0a:94:53:4d:88"
   oci_region       = "eu-frankfurt-1"
   oci_tenancy_ocid = "ocid1.tenancy.oc1..aaaaaaaaim45jmjy2ne6opt7mj63ketzhvyazvs34fioepeab4hkbw4i5meq"
-  oci_user_ocid    = "ocid1.user.oc1..aaaaaaaarptmwykqlfum47y4tevmtef2x2yd4hib5gra7vmh5wxapi4vl7la"
-  # Object Storage bucket name for OpenTofu state files
-  state_bucket_name = "ruzickap-my-git-projects-opentofu-state-files"
+  oci_user_ocid    = "ocid1.user.oc1..aaaaaaaavhm5q3vgf54fcrxnoawvwlcdexr7h27ksy4we2z6g5gx6ksgqymq"
+  # Object Storage bucket name for Terraform state files (ruzickap/my-oci-infra)
+  state_bucket_name = "ruzickap-my-oci-infra-state-files"
   # keep-sorted end
 }
 
@@ -87,8 +87,6 @@ resource "oci_objectstorage_bucket" "opentofu_state" {
     owner      = local.my_email
     repository = "https://github.com/ruzickap/my-git-projects/tree/main/opentofu/oci"
   }
-  # Destroy the bucket before the S3 key - a failed delete (bucket not empty) keeps the key for its users
-  depends_on = [oci_identity_customer_secret_key.opentofu_state]
 
   lifecycle {
     precondition {
@@ -132,86 +130,6 @@ resource "oci_objectstorage_object_lifecycle_policy" "opentofu_state" {
 }
 
 ################################################################################
-# Customer Secret Key - S3 compatible API access (OpenTofu "s3" backend)
-################################################################################
-
-# Max. 2 keys per user; the secret is only returned on create and stays in the encrypted state
-resource "oci_identity_customer_secret_key" "opentofu_state" {
-  display_name = "opentofu-state-s3-backend"
-  user_id      = local.oci_user_ocid
-}
-
-################################################################################
-# GitHub Actions OIDC - Workload Identity Federation (GitHub JWT -> OCI RPST)
-################################################################################
-
-data "oci_identity_domains" "default" {
-  compartment_id = local.oci_tenancy_ocid
-  type           = "DEFAULT"
-}
-
-locals {
-  identity_domain_url = one(data.oci_identity_domains.default.domains).url
-}
-
-# OAuth client allowed to call the token exchange - no admin roles, RPST permissions come only from IAM policies
-resource "oci_identity_domains_app" "github_actions" {
-  idcs_endpoint   = local.identity_domain_url
-  display_name    = "github-actions-token-exchange"
-  description     = "GitHub Actions OIDC token exchange (Workload Identity Federation) - https://github.com/ruzickap/my-git-projects/tree/main/opentofu/oci"
-  schemas         = ["urn:ietf:params:scim:schemas:oracle:idcs:App"]
-  active          = true
-  client_type     = "confidential"
-  is_oauth_client = true
-  allowed_grants  = ["client_credentials"]
-
-  based_on_template {
-    value = "CustomWebAppTemplateId"
-  }
-}
-
-# One trust per issuer in a domain - shared by all ruzickap repositories, the IAM policies select the repository
-resource "oci_identity_domains_identity_propagation_trust" "github_actions" {
-  idcs_endpoint          = local.identity_domain_url
-  name                   = "github-actions"
-  description            = "GitHub Actions OIDC tokens of the ruzickap repositories"
-  schemas                = ["urn:ietf:params:scim:schemas:oracle:idcs:IdentityPropagationTrust"]
-  type                   = "JWT"
-  issuer                 = "https://token.actions.githubusercontent.com"
-  public_key_endpoint    = "https://token.actions.githubusercontent.com/.well-known/jwks"
-  active                 = true
-  subject_type           = "Resource"
-  allow_impersonation    = true
-  impersonating_resource = "github_actions"
-  # IAM policies select the repository with request.principal.ext_repository
-  claim_propagations = ["ext_repository"]
-  oauth_clients      = [oci_identity_domains_app.github_actions.name]
-
-  claim_validations {
-    name  = "repository_owner"
-    value = "ruzickap"
-  }
-
-  # Only tokens requested for OCI - a GitHub token issued for another service is rejected
-  claim_validations {
-    name  = "aud"
-    value = "https://cloud.oracle.com"
-  }
-}
-
-# ruzickap/my-oci-infra (OKE) - no IAM permissions, so the workflows can not raise their own privileges
-# inspect (not read) all-resources - no access to secret contents or objects outside the managed families
-resource "oci_identity_policy" "github_actions_my_oci_infra" {
-  compartment_id = local.oci_tenancy_ocid
-  name           = "github-actions-ruzickap-my-oci-infra"
-  description    = "GitHub Actions of ruzickap/my-oci-infra (OIDC token exchange)"
-  statements = [
-    for permission in ["inspect all-resources", "manage cluster-family", "manage instance-family", "manage virtual-network-family", "manage volume-family"] :
-    "Allow any-user to ${permission} in tenancy where all {request.principal.type = 'identityfederateddomainapp', request.principal.ext_repository = 'ruzickap/my-oci-infra'}"
-  ]
-}
-
-################################################################################
 # Budget - Cost Alert (Budgets are free)
 ################################################################################
 
@@ -236,43 +154,11 @@ resource "oci_budget_alert_rule" "any_cost" {
   message        = "OCI tenancy has actual costs - something is outside of Always Free"
 }
 
-output "s3_backend_config" {
-  description = "OpenTofu \"s3\" backend settings for the OCI Object Storage S3 compatible API"
+output "terraform_backend_config" {
+  description = "Terraform \"oci\" backend settings for the state bucket"
   value = {
-    bucket                      = oci_objectstorage_bucket.opentofu_state.name
-    region                      = local.oci_region
-    endpoints                   = { s3 = "https://${data.oci_objectstorage_namespace.this.namespace}.compat.objectstorage.${local.oci_region}.oraclecloud.com" }
-    skip_credentials_validation = true
-    skip_region_validation      = true
-    skip_requesting_account_id  = true
-    skip_metadata_api_check     = true
-    skip_s3_checksum            = true
-    use_path_style              = true
+    bucket    = oci_objectstorage_bucket.opentofu_state.name
+    namespace = oci_objectstorage_bucket.opentofu_state.namespace
+    region    = local.oci_region
   }
-}
-
-output "s3_access_key_id" {
-  description = "Access key ID of the Customer Secret Key (AWS_ACCESS_KEY_ID for the s3 backend)"
-  value       = oci_identity_customer_secret_key.opentofu_state.id
-}
-
-output "s3_secret_access_key" {
-  description = "Secret of the Customer Secret Key (AWS_SECRET_ACCESS_KEY for the s3 backend)"
-  value       = oci_identity_customer_secret_key.opentofu_state.key
-  sensitive   = true
-}
-
-output "github_actions_oidc_config" {
-  description = "OCI provider Workload Identity Federation settings for GitHub Actions (OCI_TOKEN_EXCHANGE_* environment variables)"
-  value = {
-    domain_url    = local.identity_domain_url
-    client_id     = oci_identity_domains_app.github_actions.name
-    resource_type = oci_identity_domains_identity_propagation_trust.github_actions.impersonating_resource
-  }
-}
-
-output "github_actions_oidc_client_secret" {
-  description = "Client secret of the token exchange OAuth client (OCI_TOKEN_EXCHANGE_CLIENT_SECRET)"
-  value       = oci_identity_domains_app.github_actions.client_secret
-  sensitive   = true
 }
