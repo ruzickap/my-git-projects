@@ -155,6 +155,10 @@ case "${REPOSITORY}" in
   ruzickap/my-git-projects)
     megalinter_flavor all
     ;;
+  ruzickap/my-oci-infra)
+    # Terraform linters (tflint, terraform fmt) are not in the documentation flavor
+    megalinter_flavor all
+    ;;
   ruzickap/my-stocks)
     checkout_files ".mega-linter.yml"
     # Full "all" image does not fit on the private repo runner disk
