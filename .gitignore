@@ -33,7 +33,5 @@ override.tf.json
 .terraformrc
 terraform.rc
 
-.terraform.lock.hcl
-
 # lychee link checker cache
 .lycheecache
