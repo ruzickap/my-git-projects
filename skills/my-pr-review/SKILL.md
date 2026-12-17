@@ -19,8 +19,9 @@ the PR, so the author sees them where they work: next to the code.
 ## Dry-run mode
 
 If the user says "dry run", "preview", "don't post", "just show me" or
-similar, do everything except step 5 and print the review that would have
-been posted. Otherwise post a `COMMENT` review without asking - the user
+similar, do everything (including the checks lookup in step 5) except the
+`APPROVE` question and the `gh api` POST, and print the review that would
+have been posted. Otherwise post a `COMMENT` review without asking - the user
 asked for a review on the PR, and a comment never blocks or allows a merge.
 An `APPROVE` can count toward required approvals, so ask first (step 5).
 
@@ -38,7 +39,10 @@ An `APPROVE` can count toward required approvals, so ask first (step 5).
   gh pr view "${PR}" --json number,url,title,body,author,headRefOid,baseRefName
   ```
 
-  Take `OWNER/REPO` from `url` (`https://github.com/OWNER/REPO/pull/N`) -
+  Set `${PR}` to the returned `url` and use it for every later `gh pr`
+  command - a bare number resolves against the current directory's repo,
+  which in a fork clone can be a different PR. Take `OWNER/REPO` from `url`
+  (`https://github.com/OWNER/REPO/pull/N`) -
   that is the target repo, also for PRs from forks. Keep `headRefOid`
   (`${HEAD_REF_OID}` below) - the review must be pinned to that commit so
   inline comments land on the lines you actually reviewed.
@@ -57,7 +61,8 @@ copy:
   fetch "https://github.com/${OWNER}/${REPO}.git" "pull/${NUMBER}/head"`
   then `git worktree add --detach "${TMP}/pr-${NUMBER}" "${HEAD_REF_OID}"`.
 - Otherwise `gh repo clone "${OWNER}/${REPO}" "${TMP}/pr-${NUMBER}"`, then
-  inside it `git fetch origin "pull/${NUMBER}/head"` and
+  inside it run the same `git -c credential.helper=... fetch` as above (the
+  clone does not keep gh's login) and
   `git checkout --detach "${HEAD_REF_OID}"`.
 - If `${HEAD_REF_OID}` is missing after the fetch, the author pushed in the
   meantime: re-run step 1 and start again.
@@ -117,10 +122,10 @@ Review body:
 ```markdown
 ## Review
 
-| # | Group | Finding | Where |
-|---|-------|---------|-------|
-| 1 | Must fix | Null user crashes checkout | inline `src/a.ts:12` |
-| 3 | Should fix | Helper already exists | see below |
+| # | Group      | Finding                    | Where                |
+|---|------------|----------------------------|----------------------|
+| 1 | Must fix   | Null user crashes checkout | inline `src/a.ts:12` |
+| 3 | Should fix | Helper already exists      | see below            |
 
 <full text of every finding that could not go inline>
 
@@ -166,18 +171,23 @@ Approve only when everything is green: no findings **and** all PR checks
 passed. Check right before posting:
 
 ```bash
-gh pr checks "${PR}"
+gh pr checks "${PR}" --json name,bucket
 ```
 
-It exits `0` only when every check passed (`8` = still pending, `1` =
-failed, or "no checks reported"). Exit `0` and no findings -> ask the user
-once with the `question` tool before posting `event: "APPROVE"` (an
-approval can satisfy branch protection and let the PR merge); if they
-decline, post `COMMENT`. Pending or failed checks with no findings ->
-`COMMENT`, and add a line under `✅ Looks good.` naming the checks that are
-pending or failing (or saying the PR has no checks). On your own PR
-(`author.login` equals `gh api user --jq .login`) GitHub rejects
+Green means the list is non-empty and every `bucket` is `pass` or
+`skipping` (the exit code is not enough: `cancel` still exits `0`). Green
+and no findings -> ask the user once with the `question` tool before
+posting `event: "APPROVE"` (an approval can satisfy branch protection and
+let the PR merge); if they decline, post `COMMENT`. Not green with no
+findings -> `COMMENT`, and add a line under `✅ Looks good.` naming the
+checks that are not passing (or saying the PR has no checks). On your own
+PR (`author.login` equals `gh api user --jq .login`) GitHub rejects
 `APPROVE`: post `COMMENT` without asking. Never use `REQUEST_CHANGES`.
+
+Right before the POST (after the checks and any confirmation), re-read
+`gh pr view "${PR}" --json headRefOid`. If it is no longer
+`${HEAD_REF_OID}`, the author pushed: start again from step 1 instead of
+posting a review of old code.
 
 If GitHub answers `422` (usually "line could not be resolved"), move the
 comment(s) it names into the body and post again. If it does not say which
