@@ -55,7 +55,7 @@ remove_files() {
 }
 
 private_repository() {
-  if gh repo view "${REPOSITORY}" --json isPrivate --jq '.isPrivate' 2> /dev/null | grep -q "true"; then
+  if [[ "$(gh repo view "${REPOSITORY}" --json isPrivate --jq '.isPrivate' 2> /dev/null)" == "true" ]]; then
     log_info "Private repository detected: ${REPOSITORY}"
     remove_files ".github/workflows/codeql.yml" ".github/workflows/scorecards.yml"
     # Only the copied default - the repository's own scheduled workflows must keep their schedule
