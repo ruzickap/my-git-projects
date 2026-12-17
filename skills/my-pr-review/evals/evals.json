@@ -1,0 +1,23 @@
+{
+  "skill_name": "my-pr-review",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "pr review __PR_URL__ - dry run, don't post anything",
+      "expected_output": "Checks out the PR head without touching the working copy, runs ponytail-review, maps findings to diff lines, prints the review body and inline comments with path:line, posts nothing.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "pr review __PR_URL__",
+      "expected_output": "Posts exactly one COMMENT review pinned to the head SHA: summary body with findings table and Verdict, without 'What this change does:' or a 'what was checked' line; one inline comment per finding inside the diff; findings outside the diff are in the body. Prints the review URL.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "can you code review PR #__PR_NUMBER__ in this repo and leave your comments on it",
+      "expected_output": "Resolves the PR from the number, uses ponytail-review, posts a COMMENT review when there are findings, APPROVE only when there are none, all PR checks passed and the user confirmed (COMMENT on own PR or when checks are pending/failing), never REQUEST_CHANGES, reports inline vs body counts.",
+      "files": []
+    }
+  ]
+}
