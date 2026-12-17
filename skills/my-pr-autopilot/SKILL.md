@@ -41,7 +41,7 @@ really needed (review replies, anything destructive).
   the PR head branch to fix CI, and re-run failed jobs.
 - **Also allowed without asking:** rebase onto the base branch to resolve
   merge conflicts or when the branch is out of date with the base, then
-  `git push --force-with-lease` (see Preflight).
+  run `git push` with `--force-with-lease` (see Preflight).
 - **Ask first:** any other force-push or history rewrite, change
   workflow files to skip/disable jobs, touch repository settings or secrets,
   close or merge the PR. Never merge the PR - that stays the user's call.
@@ -104,7 +104,8 @@ what you wait for, and what finished.
     without `/pull/<n>`; for fork PRs that is the upstream, not `origin`):
     `git fetch <target-repo-url> <base>`, then `git rebase FETCH_HEAD`.
   - Fix each conflict keeping the intent of both sides, verify locally
-    (linters/tests for touched files), then `git push --force-with-lease`.
+    (linters/tests for touched files), then run `git push` with
+    `--force-with-lease`.
   - Note it in the summary. Ask only if a conflict's correct resolution is
     genuinely ambiguous.
   - Re-check this once before step 5 too: if the base moved while CI ran and

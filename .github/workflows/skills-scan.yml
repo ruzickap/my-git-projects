@@ -49,11 +49,11 @@ jobs:
           while IFS= read -r SKILL_DIR; do
             SKILL_NAME=$(basename "${SKILL_DIR}")
             echo "::group::${SKILL_NAME}"
-            skillspector scan "${SKILL_DIR}" --no-llm --use-shipped-baseline --format sarif --output "skillspector-${SKILL_NAME}.sarif" || true
+            skillspector scan "${SKILL_DIR}" --no-llm --format sarif --output "skillspector-${SKILL_NAME}.sarif" || true
             if [[ -s "skillspector-${SKILL_NAME}.sarif" ]]; then
               jq --arg ID "skillspector/${SKILL_NAME}/" '.runs[].automationDetails.id = $ID' "skillspector-${SKILL_NAME}.sarif" > "skillspector-sarif/${SKILL_NAME}.sarif"
             fi
-            skillspector scan "${SKILL_DIR}" --no-llm --use-shipped-baseline --format markdown --output "skillspector-${SKILL_NAME}.md" || FAILED_SKILLS="${FAILED_SKILLS} ${SKILL_NAME}"
+            skillspector scan "${SKILL_DIR}" --no-llm --format markdown --output "skillspector-${SKILL_NAME}.md" || FAILED_SKILLS="${FAILED_SKILLS} ${SKILL_NAME}"
             tee -a "${GITHUB_STEP_SUMMARY}" < "skillspector-${SKILL_NAME}.md"
             echo "::endgroup::"
           done < <(find skills -mindepth 2 -maxdepth 2 -name SKILL.md -exec dirname {} \; | sort)
