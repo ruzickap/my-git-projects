@@ -501,7 +501,8 @@ resource "aws_sns_topic_subscription" "cloudwatch_alarms_email" {
   endpoint  = local.my_email
 }
 
-# Read throttling = public demand above the free tier capacity (e.g. abuse of the guest access) - reported within 5 minutes.
+# Sustained read throttling = public demand above the free tier capacity (e.g. abuse of the guest access) - reported within 15 minutes.
+# One visitor browsing images throttles a few reads (the dashboard retries them), so only > 100 throttles in 3 consecutive 5 minute periods alarm.
 # Writes come only from own CI (throttled writes are free and retried), so they have no alarm
 resource "aws_cloudwatch_metric_alarm" "container_image_scans_read_throttling" {
   alarm_name          = "${aws_dynamodb_table.container_image_scans.name}-ReadThrottleEvents"
@@ -511,8 +512,8 @@ resource "aws_cloudwatch_metric_alarm" "container_image_scans_read_throttling" {
   dimensions          = { TableName = aws_dynamodb_table.container_image_scans.name }
   statistic           = "Sum"
   period              = 300
-  evaluation_periods  = 1
-  threshold           = 0
+  evaluation_periods  = 3
+  threshold           = 100
   comparison_operator = "GreaterThanThreshold"
   treat_missing_data  = "notBreaching"
   alarm_actions       = [aws_sns_topic.cloudwatch_alarms.arn]
