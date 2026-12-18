@@ -34,16 +34,6 @@ data "aws_ssm_parameter" "github_ruzickap_container_image_scans_actions_secrets_
   with_decryption = true
 }
 
-data "aws_ssm_parameter" "github_ruzickap_malware_cryptominer_container_actions_secrets_DOCKERHUB_CONTAINER_REGISTRY_PASSWORD" {
-  name            = "/github/ruzickap/malware-cryptominer-container/actions-secrets/DOCKERHUB_CONTAINER_REGISTRY_PASSWORD"
-  with_decryption = true
-}
-
-data "aws_ssm_parameter" "github_ruzickap_malware_cryptominer_container_actions_secrets_DOCKERHUB_CONTAINER_REGISTRY_USER" {
-  name            = "/github/ruzickap/malware-cryptominer-container/actions-secrets/DOCKERHUB_CONTAINER_REGISTRY_USER"
-  with_decryption = true
-}
-
 data "aws_ssm_parameter" "github_ruzickap_malware_cryptominer_container_actions_secrets_QUAY_CONTAINER_REGISTRY_PASSWORD" {
   name            = "/github/ruzickap/malware-cryptominer-container/actions-secrets/QUAY_CONTAINER_REGISTRY_PASSWORD"
   with_decryption = true
@@ -101,6 +91,16 @@ data "aws_ssm_parameter" "github_ruzickap_ruzickap_github_io_actions_secrets_MY_
 
 data "aws_ssm_parameter" "github_ruzickap_ruzickap_github_io_actions_secrets_MY_SLACK_BOT_SIGNING_SECRET" {
   name            = "/github/ruzickap/ruzickap.github.io/actions-secrets/MY_SLACK_BOT_SIGNING_SECRET"
+  with_decryption = true
+}
+
+data "aws_ssm_parameter" "github_shared_actions_secrets_DOCKERHUB_CONTAINER_REGISTRY_PASSWORD" {
+  name            = "/github/shared/actions-secrets/DOCKERHUB_CONTAINER_REGISTRY_PASSWORD"
+  with_decryption = true
+}
+
+data "aws_ssm_parameter" "github_shared_actions_secrets_DOCKERHUB_CONTAINER_REGISTRY_USER" {
+  name            = "/github/shared/actions-secrets/DOCKERHUB_CONTAINER_REGISTRY_USER"
   with_decryption = true
 }
 
