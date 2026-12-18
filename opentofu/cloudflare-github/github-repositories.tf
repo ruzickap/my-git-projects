@@ -36,6 +36,8 @@ locals {
       secrets = {
         # nightly-scans.yml: OIDC role writing to the DynamoDB table (GitHubOidc-ruzickap-container-image-scans, opentofu/aws)
         "CONTAINER_IMAGE_SCANS_AWS_ROLE_TO_ASSUME" = data.aws_ssm_parameter.github_ruzickap_container_image_scans_actions_secrets_CONTAINER_IMAGE_SCANS_AWS_ROLE_TO_ASSUME.value
+        "DOCKERHUB_CONTAINER_REGISTRY_PASSWORD"    = data.aws_ssm_parameter.github_shared_actions_secrets_DOCKERHUB_CONTAINER_REGISTRY_PASSWORD.value
+        "DOCKERHUB_CONTAINER_REGISTRY_USER"        = data.aws_ssm_parameter.github_shared_actions_secrets_DOCKERHUB_CONTAINER_REGISTRY_USER.value
       }
     }
     "gha_test" = {
@@ -140,8 +142,8 @@ locals {
       topics       = ["container", "crypto", "cryptominer", "dockerfile", "eicar", "image", "malware", "public", "test", "xmrig"]
       secrets = {
         # keep-sorted start
-        "DOCKERHUB_CONTAINER_REGISTRY_PASSWORD" = data.aws_ssm_parameter.github_ruzickap_malware_cryptominer_container_actions_secrets_DOCKERHUB_CONTAINER_REGISTRY_PASSWORD.value
-        "DOCKERHUB_CONTAINER_REGISTRY_USER"     = data.aws_ssm_parameter.github_ruzickap_malware_cryptominer_container_actions_secrets_DOCKERHUB_CONTAINER_REGISTRY_USER.value
+        "DOCKERHUB_CONTAINER_REGISTRY_PASSWORD" = data.aws_ssm_parameter.github_shared_actions_secrets_DOCKERHUB_CONTAINER_REGISTRY_PASSWORD.value
+        "DOCKERHUB_CONTAINER_REGISTRY_USER"     = data.aws_ssm_parameter.github_shared_actions_secrets_DOCKERHUB_CONTAINER_REGISTRY_USER.value
         "QUAY_CONTAINER_REGISTRY_PASSWORD"      = data.aws_ssm_parameter.github_ruzickap_malware_cryptominer_container_actions_secrets_QUAY_CONTAINER_REGISTRY_PASSWORD.value
         "QUAY_CONTAINER_REGISTRY_USER"          = data.aws_ssm_parameter.github_ruzickap_malware_cryptominer_container_actions_secrets_QUAY_CONTAINER_REGISTRY_USER.value
         # keep-sorted end
