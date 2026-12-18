@@ -170,7 +170,7 @@ flowchart LR
 > ~42 GB/month). Throttled requests still get a small error response, and
 > their number is not limited - e.g. 1,000 requests/s of abuse is ~1.3 TB/month
 > of data transfer out (~$100). The read throttling alarm reports it within
-> 5 minutes - then switch off the guest access (see below).
+> 15 minutes - then switch off the guest access (see below).
 
 Paid features are intentionally **not** used: on-demand capacity, auto
 scaling, global secondary indexes (they use the shared capacity),
@@ -185,10 +185,12 @@ A DynamoDB item can have max. 400 KB.
 
 #### Alerts
 
-- **CloudWatch alarm** `container-image-scans-ReadThrottleEvents` - reads
-  throttled within 5 minutes, the public demand is above the free capacity
-  (e.g. abuse of the guest access). Writes come only from own CI (throttled
-  writes are free and retried), so they have no alarm. E-mails via the SNS
+- **CloudWatch alarm** `container-image-scans-ReadThrottleEvents` - more
+  than 100 reads throttled in each of 3 consecutive 5 minute periods, the
+  public demand is above the free capacity (e.g. abuse of the guest access).
+  One visitor browsing the dashboard throttles only a few reads (retried).
+  Writes come only from own CI (throttled writes are free and retried), so
+  they have no alarm. E-mails via the SNS
   topic `cloudwatch-alarms` - **confirm the subscription e-mail** from AWS after
   the first apply, otherwise nothing is delivered
 - **Budget** `container-image-scans` - e-mail when the DynamoDB, Cognito, SNS,
