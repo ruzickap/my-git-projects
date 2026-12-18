@@ -170,25 +170,24 @@ provider "registry.opentofu.org/mastercard/restapi" {
 }
 
 provider "registry.opentofu.org/uptimerobot/uptimerobot" {
-  version     = "1.15.0"
-  constraints = "1.15.0"
+  version     = "2.0.0"
+  constraints = "2.0.0"
   hashes = [
-    "h1:BwFDXBPu4ler8eadLNa0k3nGa90LqsP42QkT2PBKOf8=",
-    "h1:OqehnqZnqX0W6mJOQCAEyyqeQOzWyAUngVR3XyDhM1I=",
-    "h1:T2N7qkS9pgh/tmTFiFA1ncOCuz+TYmTrzO2WOSCxdTY=",
-    "h1:VIpwb6LnphyDEcW0YUKnDJXKFhmrdiOycujLJl71J7c=",
-    "h1:ixB9haWVwF7jpQRBFHTtYcQrNji0YNYx2sNGIGbtxAs=",
-    "h1:kyg/s+r768weoI/17JZQQ9umUpUuHACehDAol0f2NCI=",
-    "h1:mlLMB/YTC03fYvPwN9Fk51L6Hw0TjlaWCqG2UQz95YU=",
-    "h1:zKREsDnarajL6upS4rQVtopgmOZt9sC+2ocFJq8H3T0=",
-    "zh:2c84f85c016f9d0880ec00bdcaff4c57db0606d9db2cb31cca66e1a32babf95d",
-    "zh:41c76aabdf39e93f34c4c772155c68769a48539ff87de7f15289bde5550c2591",
-    "zh:4c9eaa8c70bf07862f4b52e61875def8cd39d17f17db4634def92ee429a98c4e",
-    "zh:5c6dd135c8f81e6b31865c6b00c43c75950318e6d438023e0a3d5f6360902fe7",
-    "zh:7e396580f25111fa25cbcb8235d9892a529247075883f7155960147db0b5024a",
-    "zh:890df766e9b839623b1f0437355032a3c006226a6c200cd911e15ee1a9014e9f",
-    "zh:c942f8b1ae24718c210b293200753db30c2f8bbaa76ff8aff276664e93ea0ef7",
-    "zh:cb556d99b59506a5e803604a8284f5f067ea426f4a2dc424cac53b6e878a7365",
-    "zh:e02f66a8447b38274a285707ecf75e9bfb95f524879b53c43031c110599fd464",
+    "h1:DZLr4r9GHMOP3Lp61yuGTg2VoSefw9gNvsqLxojZ/EI=",
+    "h1:DxlO0Zaaz2zXjtXZfR7ZdAqcsLjULL0uOAYDwgqP33Y=",
+    "h1:El5AThKiQhL6vSCxvFPOjnxl8XFsm/b22iclhfMr+Fw=",
+    "h1:GRvCtGmXz+Pts/5KD8vaXcnNn8kSYK0FerodsNH+my8=",
+    "h1:ISrVgoZV46Z+84vEajkYzO7TMWk85kiuOcimjkd6Dr8=",
+    "h1:KPPHigzKnevIrntR+eome0IssgK5jar/TD3fAWklBvA=",
+    "h1:RURIa1b3wxYgJ8XALU2hgJUIXt9vMNtg5ENEn7By7Tg=",
+    "h1:v15YVdIcBYPmE9kBuP5vJLbAzVXvLtaGy1Mc/3G8lE8=",
+    "zh:14f6edfc3b840fc224bd6f11114e9b20ab4dd131e1779627e247b06d3e612a18",
+    "zh:582d7ce79718fc8f7f022282770be2b6e545655e13de724c2c43f154983c7ae4",
+    "zh:5fba8285aedf99b2322e6953c4f827c347c22ed30cecaa67beb6ec8d2a617429",
+    "zh:6399f4fdaa837d7d3b08370bb15270e3358426e31b9ddab5104fbc846fc2dc7d",
+    "zh:8e48eafb39a99a4e560c6601f89bba9442f20fa6cfb2fc61b78e75e838a9705b",
+    "zh:b53eb8be053241f577b4307441f7f281ad87b2ea2860143edeb61fe903c185f9",
+    "zh:d3b932c5add7f067ad6ef9a2c1351cab842f6a69096e62925d68941611ca014d",
+    "zh:edb54d199efa97b74f842cdf62508eb5d9b3fd4ad2db7f92120c2d301912e448",
   ]
 }
