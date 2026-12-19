@@ -1,6 +1,6 @@
 [tools]
 opentofu = "1.13.11"
-yq = "4.54.3"
+yq = "4.55.1"
 
 [env]
 AWS_PROFILE = "my-aws"
