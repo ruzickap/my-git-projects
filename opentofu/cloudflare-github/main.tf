@@ -21,11 +21,11 @@ terraform {
     # keep-sorted start block=yes
     aws = {
       source  = "hashicorp/aws"
-      version = "6.74.0"
+      version = "6.75.0"
     }
     cloudflare = {
       source  = "cloudflare/cloudflare"
-      version = "5.29.0"
+      version = "5.30.0"
     }
     github = {
       source  = "integrations/github"
