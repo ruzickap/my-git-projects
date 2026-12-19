@@ -37,11 +37,11 @@ terraform {
     }
     restapi = {
       source  = "Mastercard/restapi"
-      version = "3.0.0"
+      version = "3.0.1"
     }
     uptimerobot = {
       source  = "uptimerobot/uptimerobot"
-      version = "1.15.0"
+      version = "1.15.2"
     }
     # keep-sorted end
   }
