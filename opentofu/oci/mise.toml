@@ -1,6 +1,6 @@
 [tools]
 opentofu = "1.13.12"
-fnox = "1.51.0"
+fnox = "1.54.0"
 
 # AWS credentials for the S3 backend and fnox
 [env]
