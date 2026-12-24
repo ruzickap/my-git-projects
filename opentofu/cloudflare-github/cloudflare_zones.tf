@@ -2,9 +2,10 @@
 locals {
   cloudflare_zone_ids = {
     # keep-sorted start
-    mylabs_dev  = cloudflare_zone.mylabs_dev.id
-    ruzicka_dev = cloudflare_zone.ruzicka_dev.id
-    xvx_cz      = cloudflare_zone.xvx_cz.id
+    mylabs_dev     = cloudflare_zone.mylabs_dev.id
+    ruzicka_dev    = cloudflare_zone.ruzicka_dev.id
+    ruzicka_eu_org = cloudflare_zone.ruzicka_eu_org.id
+    xvx_cz         = cloudflare_zone.xvx_cz.id
     # keep-sorted end
   }
 }

@@ -25,6 +25,7 @@ ready to merge" with as little babysitting as possible:
 3. Make CI green (fix, push, wait - repeat).
 4. Mark the PR ready for review.
 5. Report a short itemized summary.
+6. Open the PR in the default browser when it is ready to merge.
 
 The user is expected to walk away while this runs, so work autonomously where
 it is safe (CI fixes on the PR branch) and ask only where a human decision is
@@ -262,3 +263,9 @@ upfront about anything that is not green or still needs the user:
 
 If you stopped early (cap reached, user said stop, timeout), still print the
 summary and say where it stopped and what is left to do.
+
+### 7. Open the PR in the browser
+
+When the PR is ready to merge (CI green, ready for review, nothing left for
+the user), open it in the default browser with `gh pr view <PR> --web`. Skip
+this if you stopped early or something still needs the user.
