@@ -69,9 +69,10 @@ from KeePassXC by the [`opentofu/aws`](../aws/) module.
 
 ### Outputs
 
-| Name                   | Sensitive |
-|------------------------|-----------|
-| `basic_auth_apps_urls` | yes       |
+| Name                          | Sensitive |
+|-------------------------------|-----------|
+| `basic_auth_apps_urls`        | yes       |
+| `ruzicka_eu_org_name_servers` | no        |
 
 ## Managed Resources
 
@@ -81,11 +82,12 @@ Each zone has DNSSEC enabled, minimum TLS 1.3 enforced, Zstandard compression
 (with Brotli and Gzip fallbacks), and cache rules for static file extensions
 (shared by all zones in `cloudflare_zones.tf`).
 
-| Zone          | Email Provider           | Features                                                                             |
-|---------------|--------------------------|--------------------------------------------------------------------------------------|
-| `mylabs.dev`  | Mailtrap                 | Redirect to `petr.ruzicka.dev`, AWS Route 53 NS delegation (`aws`, `k8s` subdomains) |
-| `ruzicka.dev` | Cloudflare Email Routing | Blog redirect (`blog.ruzicka.dev` to `ruzickap.github.io`), GoatCounter analytics    |
-| `xvx.cz`      | Google Workspace         | Zero Trust tunnel CNAME records, UptimeRobot status page redirect (`stats.xvx.cz`)   |
+| Zone             | Email Provider           | Features                                                                             |
+|------------------|--------------------------|--------------------------------------------------------------------------------------|
+| `mylabs.dev`     | Mailtrap                 | Redirect to `petr.ruzicka.dev`, AWS Route 53 NS delegation (`aws`, `k8s` subdomains) |
+| `ruzicka.dev`    | Cloudflare Email Routing | Blog redirect (`blog.ruzicka.dev` to `ruzickap.github.io`), GoatCounter analytics    |
+| `ruzicka.eu.org` | -                        | Free [EU.org](https://nic.eu.org/) domain, delegated to Cloudflare name servers      |
+| `xvx.cz`         | Google Workspace         | Zero Trust tunnel CNAME records, UptimeRobot status page redirect (`stats.xvx.cz`)   |
 
 ### Cloudflare Zero Trust
 
