@@ -108,6 +108,10 @@ case "${REPOSITORY}" in
     checkout_files ".mega-linter.yml"
     megalinter_flavor all
     ;;
+  ruzickap/andytrip.xvx.cz)
+    # EmDash (Astro/TypeScript) - JS/TS linters are not in the documentation flavor
+    megalinter_flavor all
+    ;;
   ruzickap/ansible-raspberry-pi-os)
     copy_defaults "${GH_REPO_DEFAULTS_BASE}/ansible"
     megalinter_flavor all

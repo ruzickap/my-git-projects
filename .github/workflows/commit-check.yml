@@ -8,6 +8,12 @@ on:
   pull_request:
     branches:
       - main
+    # "edited" re-runs the PR title check after the title is changed
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - edited
   workflow_dispatch:
 
 permissions: {}
