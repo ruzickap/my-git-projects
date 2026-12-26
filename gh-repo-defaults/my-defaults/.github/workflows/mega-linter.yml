@@ -48,7 +48,8 @@ jobs:
           if [[ "${BEFORE}" == "$(git rev-parse HEAD)" ]]; then
             BEFORE=$(git rev-parse --verify --quiet HEAD^ || git hash-object -t tree /dev/null)
           fi
-          git diff -z --name-only --diff-filter=ACMRT "${BEFORE}" HEAD -- '*.md' > "${RUNNER_TEMP}/changed-md-files"
+          # .agents/ holds vendored agent skills (e.g. shipped by a scaffolder), not our commands
+          git diff -z --name-only --diff-filter=ACMRT "${BEFORE}" HEAD -- '*.md' ':!.agents/**' > "${RUNNER_TEMP}/changed-md-files"
           mapfile -d '' -t FILES < "${RUNNER_TEMP}/changed-md-files"
           if [[ ${#FILES[@]} -eq 0 ]]; then
             echo "No changed Markdown files"
