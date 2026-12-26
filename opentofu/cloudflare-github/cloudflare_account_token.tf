@@ -130,8 +130,7 @@ resource "cloudflare_account_token" "andytrip_xvx_cz" {
       permission_groups = [
         for name in [
           # keep-sorted start
-          "DNS Write",
-          "Workers Routes Write",
+          "Workers Routes Write", # Custom Domains create their own DNS record
           "Zone Read",
           # keep-sorted end
         ] : { id = local.zone_permission_name_to_obj[name].id }
