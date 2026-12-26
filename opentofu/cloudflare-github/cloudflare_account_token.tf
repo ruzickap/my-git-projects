@@ -97,6 +97,50 @@ resource "cloudflare_account_token" "opentofu_cloudflare_github" {
 }
 
 ################################################################################
+# cloudflare-account-token-andytrip-xvx-cz (ruzickap/andytrip.xvx.cz)
+# EmDash CMS deployed by `cf deploy` as a Worker with D1, R2 and KV (Workers Free plan)
+################################################################################
+resource "cloudflare_account_token" "andytrip_xvx_cz" {
+  account_id = local.cloudflare_account_id
+  name       = "cloudflare-account-token-andytrip-xvx-cz (ruzickap/andytrip.xvx.cz)"
+  policies = [
+    {
+      effect = "allow"
+      resources = jsonencode({
+        "com.cloudflare.api.account.${local.cloudflare_account_id}" = "*"
+      })
+      permission_groups = [
+        for name in [
+          # keep-sorted start
+          "Account Settings Read",
+          "D1 Write",
+          "Workers KV Storage Write", # SESSION KV namespace added by @astrojs/cloudflare
+          "Workers R2 Storage Write",
+          "Workers Scripts Write",
+          # keep-sorted end
+        ] : { id = local.account_permission_name_to_obj[name].id }
+      ]
+    },
+    # Custom domain andytrip.xvx.cz (worker.domains in cloudflare.config.ts), xvx.cz zone only
+    {
+      effect = "allow"
+      resources = jsonencode({
+        "com.cloudflare.api.account.zone.${cloudflare_zone.xvx_cz.id}" = "*"
+      })
+      permission_groups = [
+        for name in [
+          # keep-sorted start
+          "DNS Write",
+          "Workers Routes Write",
+          "Zone Read",
+          # keep-sorted end
+        ] : { id = local.zone_permission_name_to_obj[name].id }
+      ]
+    },
+  ]
+}
+
+################################################################################
 # cloudflare-account-token-pages-<project> (ruzickap/<repository>) - one per Cloudflare Pages project
 # https://github.com/ruzickap/<repository>/blob/main/.github/workflows/gh-pages-build.yml
 ################################################################################

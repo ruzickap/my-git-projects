@@ -18,6 +18,17 @@ locals {
         build_type = "workflow"
       }
     }
+    "andytrip_xvx_cz" = {
+      name         = "andytrip.xvx.cz"
+      description  = "andytrip.xvx.cz - EmDash CMS on Cloudflare Workers"
+      homepage_url = "https://andytrip.xvx.cz/"
+      topics       = ["astro", "cloudflare-workers", "cms", "emdash", "website"]
+      secrets = {
+        # `cf deploy` of the EmDash Worker (D1, R2, custom domain andytrip.xvx.cz)
+        "CLOUDFLARE_ACCOUNT_ID" = local.cloudflare_account_id
+        "CLOUDFLARE_API_TOKEN"  = cloudflare_account_token.andytrip_xvx_cz.value
+      }
+    }
     "claude_courses" = {
       name        = "claude-courses"
       description = "Claude Courses Notes"
@@ -334,7 +345,7 @@ resource "github_actions_secret" "this" {
   for_each = {
     for item in flatten([
       for repo_key, repo in local.all_github_repositories : [
-        for secret_name, secret_value in merge(local.github_action_default_secrets, try(repo.secrets, {})) : {
+        for secret_name, secret_value in merge(local.github_action_default_secrets, lookup(repo, "secrets", {})) : {
           key          = "${repo_key}-${secret_name}"
           repo_key     = repo_key
           secret_name  = secret_name
