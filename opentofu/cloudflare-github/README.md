@@ -115,6 +115,12 @@ Access policies:
 | `cloudflare-account-token-pages-xvx-cz`             | Pages Write                     |
 | `cloudflare-account-token-pages-petr-ruzicka-dev`   | Pages Write                     |
 | `cloudflare-account-token-pages-ruzickap-github-io` | Pages Write                     |
+| `cloudflare-account-token-andytrip-xvx-cz`          | 5 account + 3 zone permissions  |
+
+The `andytrip-xvx-cz` token deploys the EmDash Worker by running `cf deploy`.
+Account scope: Account Settings Read, D1, Workers KV Storage, Workers R2
+Storage, Workers Scripts. Zone scope (`xvx.cz` only): DNS, Workers Routes, Zone
+Read.
 
 Main token account-scoped permissions: Access (Apps and Policies,
 Organizations/Identity Providers/Groups, Service Tokens), Account API Tokens,
