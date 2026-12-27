@@ -169,6 +169,22 @@ ephemeral "aws_ssm_parameter" "github_ruzickap_my_git_projects_actions_secrets_u
   with_decryption = true
 }
 
+resource "aws_ssm_parameter" "github_ruzickap_andytrip_xvx_cz_CLOUDFLARE_ACCOUNT_ID" {
+  #checkov:skip=CKV_AWS_337:Using default AWS-managed KMS key for SecureString is sufficient
+  description = "Cloudflare account ID for local deploys of andytrip.xvx.cz (fnox.toml in ruzickap/andytrip.xvx.cz)"
+  name        = "/github/ruzickap/andytrip.xvx.cz/CLOUDFLARE_ACCOUNT_ID"
+  type        = "SecureString"
+  value       = local.cloudflare_account_id
+}
+
+resource "aws_ssm_parameter" "github_ruzickap_andytrip_xvx_cz_CLOUDFLARE_API_TOKEN" {
+  #checkov:skip=CKV_AWS_337:Using default AWS-managed KMS key for SecureString is sufficient
+  description = "Cloudflare deploy token for local deploys of andytrip.xvx.cz (fnox.toml in ruzickap/andytrip.xvx.cz)"
+  name        = "/github/ruzickap/andytrip.xvx.cz/CLOUDFLARE_API_TOKEN"
+  type        = "SecureString"
+  value       = cloudflare_account_token.andytrip_xvx_cz.value
+}
+
 resource "aws_ssm_parameter" "github_ruzickap_ansible_openwrt_gate_bracha_xvx_cz_CLOUDFLARED_TUNNEL_TOKEN" {
   #checkov:skip=CKV_AWS_337:Using default AWS-managed KMS key for SecureString is sufficient
   description = "Cloudflare Tunnel token for cloudflared on the gate-bracha OpenWrt router (used by ansible-openwrt)"
