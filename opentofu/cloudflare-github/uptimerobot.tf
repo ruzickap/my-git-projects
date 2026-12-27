@@ -36,6 +36,13 @@ locals {
         tags   = ["mylabs_dev"]
       }
       if key == "" || key == "www" # Only monitor main domain and www
+    },
+    # Worker custom domains (the Worker creates their DNS records, not this module)
+    {
+      andytrip_xvx_cz = {
+        domain = "andytrip.${cloudflare_zone.xvx_cz.name}" # ruzickap/andytrip.xvx.cz
+        tags   = ["xvx_cz"]
+      }
     }
   )
 }
