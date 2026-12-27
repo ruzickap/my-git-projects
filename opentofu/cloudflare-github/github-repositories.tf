@@ -24,9 +24,14 @@ locals {
       homepage_url = "https://andytrip.xvx.cz/"
       topics       = ["astro", "cloudflare-workers", "cms", "emdash", "website"]
       secrets = {
+        # keep-sorted start
         # `cf deploy` of the EmDash Worker (D1, R2, custom domain andytrip.xvx.cz)
         "CLOUDFLARE_ACCOUNT_ID" = local.cloudflare_account_id
         "CLOUDFLARE_API_TOKEN"  = cloudflare_account_token.andytrip_xvx_cz.value
+        # deploy.yml sets it as the Worker secret EMDASH_ENCRYPTION_KEY (encrypts EmDash plugin secrets)
+        "EMDASH_ENCRYPTION_KEY_PREVIEW" = data.aws_ssm_parameter.github_ruzickap_andytrip_xvx_cz_actions_secrets_EMDASH_ENCRYPTION_KEY_PREVIEW.value
+        "EMDASH_ENCRYPTION_KEY_PROD"    = data.aws_ssm_parameter.github_ruzickap_andytrip_xvx_cz_actions_secrets_EMDASH_ENCRYPTION_KEY_PROD.value
+        # keep-sorted end
       }
     }
     "claude_courses" = {
