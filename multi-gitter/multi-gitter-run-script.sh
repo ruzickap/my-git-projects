@@ -109,6 +109,8 @@ case "${REPOSITORY}" in
     megalinter_flavor all
     ;;
   ruzickap/andytrip.xvx.cz)
+    # Own .mega-linter.yml: skips vendored .agents/ and generated files, EmDash template style
+    checkout_files ".mega-linter.yml"
     # EmDash (Astro/TypeScript) - JS/TS linters are not in the documentation flavor
     megalinter_flavor all
     ;;
