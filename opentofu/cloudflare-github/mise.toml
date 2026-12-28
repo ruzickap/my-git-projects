@@ -1,5 +1,5 @@
 [tools]
-opentofu = "1.13.12"
+opentofu = "1.13.13"
 fnox = "1.54.0"
 
 [env]
