@@ -147,6 +147,7 @@
       matchManagers: ["mise"],
     },
     {
+      // Needed by ruzickap/andytrip.xvx.cz (pnpm pinned in both files)
       // Must follow the mise group rule to override its groupName
       description: "Update pnpm in mise.toml and package.json packageManager in one PR",
       groupName: "pnpm",
