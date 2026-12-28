@@ -147,6 +147,13 @@
       matchManagers: ["mise"],
     },
     {
+      // Must follow the mise group rule to override its groupName
+      description: "Update pnpm in mise.toml and package.json packageManager in one PR",
+      groupName: "pnpm",
+      matchManagers: ["mise", "npm"],
+      matchPackageNames: ["pnpm"],
+    },
+    {
       // Limit regular updates to GitHub Actions; security fixes bypass this rule
       // and are blocked via vulnerabilityAlerts.force.packageRules below
       description: "Only update GitHub Actions in brewwatch repo",
