@@ -159,6 +159,11 @@ ephemeral "aws_ssm_parameter" "github_ruzickap_my_git_projects_actions_secrets_g
   with_decryption = true
 }
 
+ephemeral "aws_ssm_parameter" "github_ruzickap_my_git_projects_actions_secrets_mailtrap_api_token" {
+  arn             = "${local.ssm_parameter_arn_prefix}/github/ruzickap/my-git-projects/actions-secrets/mailtrap_api_token"
+  with_decryption = true
+}
+
 ephemeral "aws_ssm_parameter" "github_ruzickap_my_git_projects_actions_secrets_opentofu_cloudflare_github_api_token" {
   arn             = "${local.ssm_parameter_arn_prefix}/github/ruzickap/my-git-projects/actions-secrets/opentofu_cloudflare_github_api_token"
   with_decryption = true
@@ -223,5 +228,15 @@ resource "aws_ssm_parameter" "github_ruzickap_ansible_raspberry_pi_os_ansible_CL
   name        = "/github/ruzickap/ansible-raspberry-pi-os/ansible/CLOUDFLARED_TUNNEL_TOKEN"
   type        = "SecureString"
   value       = data.cloudflare_zero_trust_tunnel_cloudflared_token.raspi.token
+}
+
+resource "aws_ssm_parameter" "mailtrap_mylabs_dev_api_tokens" {
+  #checkov:skip=CKV_AWS_337:Using default AWS-managed KMS key for SecureString is sufficient
+  for_each = local.mailtrap_mylabs_dev_api_tokens
+
+  description = "Mailtrap API token (SMTP password) for sending emails from mylabs.dev: ${each.key}"
+  name        = each.value
+  type        = "SecureString"
+  value       = mailtrap_api_token.mylabs_dev[each.key].token
 }
 # keep-sorted end

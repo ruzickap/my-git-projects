@@ -31,6 +31,10 @@ terraform {
       source  = "integrations/github"
       version = "6.13.0"
     }
+    mailtrap = {
+      source  = "mailtrap/mailtrap"
+      version = "0.1.3"
+    }
     random = {
       source  = "hashicorp/random"
       version = "3.9.1"
@@ -96,6 +100,10 @@ provider "cloudflare" {
 
 provider "github" {
   token = ephemeral.aws_ssm_parameter.github_ruzickap_my_git_projects_actions_secrets_gh_token_opentofu_cloudflare_github.value
+}
+
+provider "mailtrap" {
+  api_token = ephemeral.aws_ssm_parameter.github_ruzickap_my_git_projects_actions_secrets_mailtrap_api_token.value
 }
 
 # REST API provider for fetching Cloudflare token ID by name

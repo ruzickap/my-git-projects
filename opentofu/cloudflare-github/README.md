@@ -15,6 +15,8 @@ This project provisions and manages:
   secrets, topics, workflow permissions, and GitHub Pages configuration
 - **UptimeRobot** -- HTTP monitors for all public domains and Zero Trust tunnel
   applications, plus a public status page (`stats.xvx.cz`)
+- **Mailtrap** -- `mylabs.dev` sending domain (with its Cloudflare DNS records)
+  and the API tokens used as SMTP passwords
 - **AWS** -- SSM Parameter Store data sources for GitHub Actions secrets
 
 State is stored **encrypted** (AES-GCM with PBKDF2 key) in an AWS S3 bucket.
@@ -225,6 +227,33 @@ HTTP monitors (300s interval) for:
 
 Public status page: `stats.xvx.cz`
 
+### Mailtrap
+
+`mailtrap.tf` creates the `mylabs.dev` sending domain and publishes the DNS
+records Mailtrap asks for (`dkim1`, `dkim2`, `dmarc`, `link_verification`,
+`verification`) in the Cloudflare zone. Check that the domain shows as
+verified in Mailtrap (**Domains** -> `mylabs.dev`) and press **Verify** if it
+does not. The apply fails if Mailtrap asks for different records - update
+`local.mailtrap_mylabs_dev_dns_record_keys` then.
+
+Each host sending emails gets its own never-expiring API token with Admin
+access to the `mylabs.dev` domain only (SMTP host `live.smtp.mailtrap.io`,
+user `api`, the token is the SMTP password). The tokens are written to SSM
+and read by `fnox` in the Ansible repositories:
+
+| SSM parameter                                                             | Used by                            |
+|---------------------------------------------------------------------------|------------------------------------|
+| `/github/ruzickap/ansible-openwrt/gate.xvx.cz/MSMTP_AUTH_PASSWORD`        | `ruzickap/ansible-openwrt`         |
+| `/github/ruzickap/ansible-openwrt/gate-bracha.xvx.cz/MSMTP_AUTH_PASSWORD` | `ruzickap/ansible-openwrt`         |
+| `/github/ruzickap/ansible-raspberry-pi-os/ansible/MSMTP_AUTH_PASSWORD`    | `ruzickap/ansible-raspberry-pi-os` |
+
+Add a host by adding a line to `local.mailtrap_mylabs_dev_api_tokens`.
+To rotate a token, replace it:
+
+```bash
+mise run tofu apply -replace='mailtrap_api_token.mylabs_dev["<token name>"]'
+```
+
 ### AWS
 
 GitHub Actions secrets are read from AWS SSM Parameter Store at
@@ -270,10 +299,42 @@ See the [`opentofu/aws` README](../aws/README.md) for bootstrap instructions.
 
 3. Click **Continue to summary** to review and create the token
 
+### Create Mailtrap API Token
+
+The Mailtrap provider needs one token created by hand (it creates the rest):
+
+1. In Mailtrap open **Settings** -> **API Tokens** -> **Add Token**
+
+2. Name it `opentofu-cloudflare-github (ruzickap/my-git-projects/opentofu/cloudflare-github)`
+   and give it **Admin** access to the account
+
+3. Store it in KeePassXC (close or lock the KeePassXC application first):
+
+   ```bash
+   NOTES="Mailtrap API token (Admin access to the account) for petr.ruzicka@gmail.com
+   Comment: Creates the mylabs.dev sending domain and the per-host SMTP API tokens (stored in SSM .../MSMTP_AUTH_PASSWORD)
+   Used by: opentofu/cloudflare-github/aws.tf -> ephemeral \"aws_ssm_parameter\" (mailtrap_api_token)
+   Consumed in: opentofu/cloudflare-github/main.tf -> provider \"mailtrap\" (api_token)
+   Service: https://mailtrap.io"
+   printf "KeePass password: " && read -rs KEEPASS_PASSWORD && echo
+   printf "Mailtrap API token: " && read -rs MAILTRAP_API_TOKEN && echo
+   printf '%s\n' "${KEEPASS_PASSWORD}" "${MAILTRAP_API_TOKEN}" |
+     keepassxc-cli add --quiet --password-prompt \
+       --key-file ~/Documents/secrets/keepass.key \
+       --username "/github/ruzickap/my-git-projects/actions-secrets/mailtrap_api_token" \
+       --url "https://mailtrap.io" \
+       --notes "${NOTES}" \
+       ~/Documents/secrets/keepass2.kdbx "aws-ssm-parameter-store/mailtrap_api_token"
+   unset KEEPASS_PASSWORD MAILTRAP_API_TOKEN
+   ```
+
+4. Run `tofu apply` in [`opentofu/aws`](../aws/) to push the entry to SSM
+   Parameter Store
+
 ## Run OpenTofu
 
 Provision all managed resources (Cloudflare zones, DNS, Zero Trust, API
-tokens, GitHub repositories with Actions secrets, UptimeRobot).
+tokens, GitHub repositories with Actions secrets, UptimeRobot, Mailtrap).
 All provider credentials are read from AWS SSM Parameter Store at
 plan/apply time -- only the encryption passphrase must be provided.
 

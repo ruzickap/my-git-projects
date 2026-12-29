@@ -125,7 +125,7 @@ are created by [`opentofu/aws`](../aws/).
 
    ```bash
    PEM="${HOME}/Downloads/<private-key>.pem"
-   read -rsp "KeePass password: " KEEPASS_PASSWORD && echo
+   printf "KeePass password: " && read -rs KEEPASS_PASSWORD && echo
    {
      printf '%s\n' "${KEEPASS_PASSWORD}"
      awk '{printf "%s\\n", $0}' "${PEM}"
