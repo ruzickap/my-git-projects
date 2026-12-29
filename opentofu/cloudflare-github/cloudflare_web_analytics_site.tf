@@ -16,6 +16,9 @@ resource "cloudflare_web_analytics_site" "xvx_cz" {
   account_id   = local.cloudflare_account_id
   auto_install = true
   zone_tag     = cloudflare_zone.xvx_cz.id
+
+  # No zone-wide beacon if the rule limiting it to andytrip.xvx.cz fails to apply
+  depends_on = [cloudflare_ruleset.xvx_cz_config_settings]
 }
 
 # The site's default rule injects the beacon into every xvx.cz hostname; Configuration Rules
@@ -26,6 +29,9 @@ resource "cloudflare_ruleset" "xvx_cz_config_settings" {
   description = "Disable the Web Analytics beacon on all xvx.cz hostnames except andytrip.xvx.cz"
   kind        = "zone"
   phase       = "http_config_settings"
+
+  # The provider token gets Config Settings Write in the same apply, avoid a 403 race
+  depends_on = [cloudflare_account_token.opentofu_cloudflare_github]
 
   rules = [{
     action = "set_config"
