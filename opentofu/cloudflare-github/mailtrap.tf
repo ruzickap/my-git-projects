@@ -53,29 +53,3 @@ resource "mailtrap_domain" "mylabs_dev" {
   }
 }
 # keep-sorted end
-
-# Old manual records - moved so each is deleted before its replacement with the same name is created (remove after apply)
-moved {
-  from = cloudflare_dns_record.mylabs_dev_cname_records["mt-link"]
-  to   = cloudflare_dns_record.mylabs_dev_mailtrap["link_verification"]
-}
-
-moved {
-  from = cloudflare_dns_record.mylabs_dev_cname_records["mt84"]
-  to   = cloudflare_dns_record.mylabs_dev_mailtrap["verification"]
-}
-
-moved {
-  from = cloudflare_dns_record.mylabs_dev_cname_records["rwmt1._domainkey"]
-  to   = cloudflare_dns_record.mylabs_dev_mailtrap["dkim1"]
-}
-
-moved {
-  from = cloudflare_dns_record.mylabs_dev_cname_records["rwmt2._domainkey"]
-  to   = cloudflare_dns_record.mylabs_dev_mailtrap["dkim2"]
-}
-
-moved {
-  from = cloudflare_dns_record.mylabs_dev_txt_records["_dmarc"]
-  to   = cloudflare_dns_record.mylabs_dev_mailtrap["dmarc"]
-}
