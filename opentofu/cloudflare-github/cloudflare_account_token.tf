@@ -48,6 +48,7 @@ locals {
   zone_permission_names = [
     # keep-sorted start
     "Cache Settings Write",        # manage cache rules via cloudflare_ruleset
+    "Config Settings Write",       # manage configuration rules via cloudflare_ruleset
     "DNS Write",                   # manage DNS records via cloudflare_dns_record
     "Dynamic URL Redirects Write", # manage dynamic redirect rules via cloudflare_ruleset
     "Response Compression Write",  # manage compression rules via cloudflare_ruleset
@@ -134,6 +135,26 @@ resource "cloudflare_account_token" "andytrip_xvx_cz" {
           "Zone Read",
           # keep-sorted end
         ] : { id = local.zone_permission_name_to_obj[name].id }
+      ]
+    },
+  ]
+}
+
+################################################################################
+# cloudflare-account-token-andytrip-xvx-cz-web-analytics (ruzickap/andytrip.xvx.cz)
+# Read-only token for the cloudflare-analytics EmDash plugin (GraphQL Analytics API)
+################################################################################
+resource "cloudflare_account_token" "andytrip_xvx_cz_web_analytics" {
+  account_id = local.cloudflare_account_id
+  name       = "cloudflare-account-token-andytrip-xvx-cz-web-analytics (ruzickap/andytrip.xvx.cz)"
+  policies = [
+    {
+      effect = "allow"
+      resources = jsonencode({
+        "com.cloudflare.api.account.${local.cloudflare_account_id}" = "*"
+      })
+      permission_groups = [
+        { id = local.account_permission_name_to_obj["Account Analytics Read"].id },
       ]
     },
   ]

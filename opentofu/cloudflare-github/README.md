@@ -109,26 +109,31 @@ Access policies:
 
 ### Cloudflare API Tokens
 
-| Token Name                                          | Permissions                     |
-|-----------------------------------------------------|---------------------------------|
-| `opentofu-cloudflare-github`                        | 11 account + 7 zone permissions |
-| `cloudflare-account-token-pages-xvx-cz`             | Pages Write                     |
-| `cloudflare-account-token-pages-petr-ruzicka-dev`   | Pages Write                     |
-| `cloudflare-account-token-pages-ruzickap-github-io` | Pages Write                     |
-| `cloudflare-account-token-andytrip-xvx-cz`          | 5 account + 2 zone permissions  |
+| Token Name                                               | Permissions                     |
+|----------------------------------------------------------|---------------------------------|
+| `opentofu-cloudflare-github`                             | 11 account + 8 zone permissions |
+| `cloudflare-account-token-pages-xvx-cz`                  | Pages Write                     |
+| `cloudflare-account-token-pages-petr-ruzicka-dev`        | Pages Write                     |
+| `cloudflare-account-token-pages-ruzickap-github-io`      | Pages Write                     |
+| `cloudflare-account-token-andytrip-xvx-cz`               | 5 account + 2 zone permissions  |
+| `cloudflare-account-token-andytrip-xvx-cz-web-analytics` | Account Analytics Read          |
 
 The `andytrip-xvx-cz` token deploys the EmDash Worker by running `cf deploy`.
 Account scope: Account Settings Read, D1, Workers KV Storage, Workers R2
 Storage, Workers Scripts. Zone scope (`xvx.cz` only): Workers Routes, Zone
 Read. No DNS Write - a Custom Domain creates its own DNS record.
 
+The `andytrip-xvx-cz-web-analytics` token is read-only: the
+`cloudflare-analytics` EmDash plugin reads Web Analytics with it.
+
 Main token account-scoped permissions: Access (Apps and Policies,
 Organizations/Identity Providers/Groups, Service Tokens), Account API Tokens,
 Account Settings, Cloudflare Tunnel, Email Routing Addresses, Pages, Workers
 Scripts, Zero Trust.
 
-Main token zone-scoped permissions: Cache Settings, DNS, Dynamic URL Redirects,
-Response Compression, Workers Routes, Zone Settings, Zone.
+Main token zone-scoped permissions: Cache Settings, Config Settings, DNS,
+Dynamic URL Redirects, Response Compression, Workers Routes, Zone Settings,
+Zone.
 
 ### Cloudflare Notification Policies
 
@@ -171,6 +176,22 @@ ready-to-use URLs with embedded credentials.
 |-------------------------|--------------|
 | `brewwatch.lovable.app` | no           |
 | `ruzickap.github.io`    | no           |
+| `xvx.cz` (zone)         | yes          |
+
+The `xvx.cz` site injects the beacon only into `andytrip.xvx.cz`: a
+Configuration Rule (`disable_rum`) turns it off for every other `xvx.cz`
+hostname. The EmDash site there reads the data back with the
+`cloudflare-analytics` plugin.
+
+### Cloudflare Turnstile
+
+The `andytrip.xvx.cz forms` widget (managed mode) protects the EmDash forms
+plugin on `andytrip.xvx.cz` and its preview Worker.
+
+The Web Analytics site tag, its read token and the Turnstile keys are stored
+in AWS SSM under `/github/ruzickap/andytrip.xvx.cz/`. Read them with
+`fnox get <KEY>` in `ruzickap/andytrip.xvx.cz` and enter them in the plugin
+settings in the EmDash admin.
 
 ### GitHub Repositories
 
