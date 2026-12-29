@@ -9,41 +9,12 @@ locals {
       proxied                    = true
       observatory_scheduled_test = true
     }
-    "mt-link" = {
-      content = "t.mailtrap.live"
-      comment = "mailtrap domain tracking"
-      proxied = false
-    }
-    "mt84" = {
-      content = "smtp.mailtrap.live"
-      comment = "mailtrap domain verification"
-      proxied = false
-    }
-    "rwmt1._domainkey" = {
-      content = "rwmt1.dkim.smtp.mailtrap.live"
-      comment = "mailtrap DKIM"
-      proxied = false
-    }
-    "rwmt2._domainkey" = {
-      content = "rwmt2.dkim.smtp.mailtrap.live"
-      comment = "mailtrap DKIM"
-      proxied = false
-    }
     "www" = {
       content = "petr.ruzicka.dev"
       comment = "Personal page (https://github.com/ruzickap/petr.ruzicka.dev)"
       proxied = true
     }
     # keep-sorted end
-  }
-
-  # MX Records for mylabs.dev - Mailtrap
-  mylabs_dev_mx_records = {
-    "mx1" = {
-      content  = "smtp.mailtrap.live"
-      priority = 10
-      comment  = "Mailtrap MX record"
-    }
   }
 
   # NS Records for AWS Route 53 delegation - mylabs.dev
@@ -94,11 +65,6 @@ locals {
 
   # TXT Records for mylabs.dev
   mylabs_dev_txt_records = {
-    "_dmarc" = {
-      content = "\"v=DMARC1; p=none; rua=mailto:dmarc@smtp.mailtrap.live; ruf=mailto:dmarc@smtp.mailtrap.live; rf=afrf; pct=100\""
-      comment = "mailtrap DMARC"
-      name    = "_dmarc"
-    }
     "google-site-verification" = {
       content = "\"google-site-verification=KO6pwLbmphUeSDtJoHvvtQSdY6sIAdxwx-HydF6gHCg\""
       comment = "Google site verification"
@@ -161,20 +127,6 @@ resource "cloudflare_dns_record" "mylabs_dev_ns_records" {
   proxied = false
   ttl     = 1
   type    = "NS"
-}
-
-# MX Records for mylabs.dev - Mailtrap
-resource "cloudflare_dns_record" "mylabs_dev_mx_records" {
-  for_each = local.mylabs_dev_mx_records
-
-  zone_id  = cloudflare_zone.mylabs_dev.id
-  comment  = each.value.comment
-  content  = each.value.content
-  name     = cloudflare_zone.mylabs_dev.name
-  priority = each.value.priority
-  proxied  = false
-  ttl      = 1
-  type     = "MX"
 }
 
 # TXT Records for mylabs.dev

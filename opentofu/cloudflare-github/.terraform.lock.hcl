@@ -20,6 +20,7 @@ provider "registry.opentofu.org/cloudflare/cloudflare" {
     "zh:b746bc5455cff876a5609ddfa79cb55c79fa2532fa7c3b073b7df1146716946e",
     "zh:e6396e475cb58c23f1069328251c73435cc61af3d592201024eb66bc54831e88",
     "zh:eb54bc62f198588d0b03c671395e03fdc6500b706b9b9f25b5a535e9c6c65941",
+    "zh:f809ab383cca0a5f83072981c64208cbd7fa67e986a86ee02dd2c82333221e32",
     "zh:fbefd69e28768521d01ced3924f81fb86cfe8179375ab068bf5104ffc304d435",
   ]
 }
@@ -132,6 +133,40 @@ provider "registry.opentofu.org/integrations/github" {
   ]
 }
 
+provider "registry.opentofu.org/mailtrap/mailtrap" {
+  version     = "0.1.3"
+  constraints = "0.1.3"
+  hashes = [
+    "h1:/oeOe+CG5dk+Yhb8sUAgvtrszK3jQAaigQDwdpvPIxI=",
+    "h1:3LpwNXPko4yI/ufUz7b3+CWoeFYGgSuvzYn0ZnXl1Cc=",
+    "h1:A8UQcvB5d+bF50yWb8hLC9yMIrsNi867Mnyl4lVWo0c=",
+    "h1:C5O0816U/EC6Kqmu+V7NsleXvu4cOdvErCw9KnFii8M=",
+    "h1:IhzV6IowMT1OI//Jzqo1ib5bsWHNZ9HQL9icI5E+V2o=",
+    "h1:Mb/OMJUjzn7OVe5S8dNirbCCa8D+x3+9olDmTCuOZ4k=",
+    "h1:NCOBjAFqEjOCMAXk9M3DlOdGXP8K9Ton9tW2wDPsLN4=",
+    "h1:gpwdR0yd8MPAIBH9E6jWedgmasj8r0nw7FbYNrtTZWs=",
+    "h1:iACv20vCf82MArIezOOFoMZw5fPN5Cnkt7ZrbF/aZ+o=",
+    "h1:irLMCkNoyDeIKjxUpcqZpCOyYwa7WrszAEV8KML+/kI=",
+    "h1:s/SC1pzR0XdwFbzG9ajrjnZU55WQCm9JBL0qMl0HUc4=",
+    "h1:yaDAkfe2i8Y9bUJ5vzOqzoeYv72zRAFXS620WFZAQq8=",
+    "h1:zu7mQSSHtfoJjuGA21QuA3jvpep3cBHqd8cgwB5axmQ=",
+    "zh:2d098dbb44e737345034140cdcb40e98ae201d9f1f7b6a05716a115c40b60e7f",
+    "zh:4377f51a31195de4515f552b2c3309b67c1e5a639fbe853ad4f79f463f76fc7d",
+    "zh:68be70986ff436e062838911bbeefd1f08020bc72b65486d78b8bbdcc1aa9677",
+    "zh:73fcfe0241a9bd16d1bdc252d7822ce0830f7bcb3c66ff9ae80d423e28ae3f4e",
+    "zh:7730286bcb8af39d44dc71c3a7bc862eddeb5811127532e9053b8e6a50671105",
+    "zh:8994735dd873663fa9f2162147acd1132228920e3b0bce787e280c101737f2e8",
+    "zh:a24839a197d83e3dfee1412759342f8b7afdb152f2034d50240488b2fa693521",
+    "zh:a61b456365901c8dc9115005e76f796870544e72832affc8ed7a68bf802c726f",
+    "zh:a98705d4b8e2bc3191bffa49a34a64e7b883d9e0390e0a143b044d63e7f07e87",
+    "zh:c9690d8b06c61bc4f77d0b6140e1cb88d0dc6aeec09263e15e317bdc6a17fe5c",
+    "zh:c96d840009b5ddaeab04fcd44467100cd4cde3aed000a0d8ec6e53567077236f",
+    "zh:eb54d235b4693e4d57674a7bf463e5a2b1e53d2f52d85b008911e4d02545df16",
+    "zh:f6da68a586c997c264524b22ed587643751c8a563229f375f1a8c7a3aaa409a4",
+    "zh:f809ab383cca0a5f83072981c64208cbd7fa67e986a86ee02dd2c82333221e32",
+  ]
+}
+
 provider "registry.opentofu.org/mastercard/restapi" {
   version     = "3.0.1"
   constraints = "3.0.1"
@@ -149,6 +184,7 @@ provider "registry.opentofu.org/mastercard/restapi" {
     "h1:lUekgAq/8mfBrXWTmurEbOvFiqzCO3fI4xSy6JREuA4=",
     "h1:nxe6RY9onnWWUNk7bYou97YRXOkMvz7a0JKzh9gm82U=",
     "h1:sAZ63DxLNzqSkmgWj97wVzqgFdtzrzsqNaEm7qPdw9w=",
+    "zh:1c3e89cf19118fc07d7b04257251fc9897e722c16e0a0df7b07fcd261f8c12e7",
     "zh:1c3ea4ca21cf25c934c986afe5377b585fb0817437f591c0a22575fe420bda99",
     "zh:22475c46b6c33716eea052289c786aef925d513dc4846c639088971b9a83b961",
     "zh:42cb6cc03262bc59be27912a33f603352de89be0b0aea5746e85d3d6a60bbbc7",
@@ -180,6 +216,7 @@ provider "registry.opentofu.org/uptimerobot/uptimerobot" {
     "zh:02595fdb2628402bf720265632da67b5d5a2dbb618f3254bc1f14c9a355d1a73",
     "zh:04572ab4e5cf49870c27ba03817ffcdeb0d464d49d376e2001518caa25e8dc45",
     "zh:16eeab09cd7931806695d9bfc4b9ff7dcd134f7bbc5da137f6d52eaf7cdf8caa",
+    "zh:890df766e9b839623b1f0437355032a3c006226a6c200cd911e15ee1a9014e9f",
     "zh:c82ebe6a2353649b58d98fc7072b176898ee20aef0917177c39447479112dee1",
     "zh:d2b24cbe6276266085f0e2a2974eca934665d52f6d8109daffb4e03fa47e2550",
     "zh:f17a1baf860302dfff8b33172ef97235305ad80957903d386821e2c6a02afd84",
