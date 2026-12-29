@@ -201,22 +201,6 @@ resource "aws_ssm_parameter" "github_ruzickap_andytrip_xvx_cz_CLOUDFLARE_WEB_ANA
   value       = cloudflare_web_analytics_site.xvx_cz.site_tag
 }
 
-resource "aws_ssm_parameter" "github_ruzickap_andytrip_xvx_cz_TURNSTILE_SECRET_KEY" {
-  #checkov:skip=CKV_AWS_337:Using default AWS-managed KMS key for SecureString is sufficient
-  description = "Turnstile secret key for the EmDash forms plugin settings (fnox.toml in ruzickap/andytrip.xvx.cz)"
-  name        = "/github/ruzickap/andytrip.xvx.cz/TURNSTILE_SECRET_KEY"
-  type        = "SecureString"
-  value       = cloudflare_turnstile_widget.andytrip_xvx_cz.secret
-}
-
-resource "aws_ssm_parameter" "github_ruzickap_andytrip_xvx_cz_TURNSTILE_SITE_KEY" {
-  #checkov:skip=CKV_AWS_337:Using default AWS-managed KMS key for SecureString is sufficient
-  description = "Turnstile site key for the EmDash forms plugin settings (fnox.toml in ruzickap/andytrip.xvx.cz)"
-  name        = "/github/ruzickap/andytrip.xvx.cz/TURNSTILE_SITE_KEY"
-  type        = "SecureString"
-  value       = cloudflare_turnstile_widget.andytrip_xvx_cz.sitekey
-}
-
 resource "aws_ssm_parameter" "github_ruzickap_ansible_openwrt_gate_bracha_xvx_cz_CLOUDFLARED_TUNNEL_TOKEN" {
   #checkov:skip=CKV_AWS_337:Using default AWS-managed KMS key for SecureString is sufficient
   description = "Cloudflare Tunnel token for cloudflared on the gate-bracha OpenWrt router (used by ansible-openwrt)"

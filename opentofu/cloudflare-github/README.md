@@ -185,8 +185,12 @@ hostname. The EmDash site there reads the data back with the
 
 ### Cloudflare Turnstile
 
-The `andytrip.xvx.cz forms` widget (managed mode) protects the EmDash forms
-plugin on `andytrip.xvx.cz` and its preview Worker.
+Not managed here: account API tokens don't support Turnstile (see the
+[compatibility matrix](https://developers.cloudflare.com/fundamentals/api/get-started/account-owned-tokens/#compatibility-matrix)).
+The `andytrip.xvx.cz forms` widget (managed mode, hostnames `andytrip.xvx.cz`
+and `andytrip-xvx-cz-preview.mylabs.workers.dev`) is created in the dashboard.
+Its keys go to SSM (`TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`) from
+KeePassXC by the [`opentofu/aws`](../aws/) module.
 
 The Web Analytics site tag, its read token and the Turnstile keys are stored
 in AWS SSM under `/github/ruzickap/andytrip.xvx.cz/`. Read them with
