@@ -84,12 +84,12 @@ Each zone has DNSSEC enabled, minimum TLS 1.3 enforced, Zstandard compression
 (with Brotli and Gzip fallbacks), and cache rules for static file extensions
 (shared by all zones in `cloudflare_zones.tf`).
 
-| Zone             | Email Provider           | Features                                                                                                                      |
-|------------------|--------------------------|-------------------------------------------------------------------------------------------------------------------------------|
-| `mylabs.dev`     | Mailtrap                 | Redirect to `petr.ruzicka.dev`, AWS Route 53 NS delegation (`aws`, `k8s` subdomains)                                          |
-| `ruzicka.dev`    | Cloudflare Email Routing | Blog redirect (`blog.ruzicka.dev` to `ruzickap.github.io`), GoatCounter analytics                                             |
-| `ruzicka.eu.org` | -                        | Free [EU.org](https://nic.eu.org/) domain, delegated to Cloudflare name servers                                               |
-| `xvx.cz`         | Google Workspace         | Zero Trust tunnel CNAME records, UptimeRobot status page redirect (`stats.xvx.cz`), rate limit of `/_/e` (andytrip analytics) |
+| Zone             | Email Provider           | Features                                                                                                                              |
+|------------------|--------------------------|---------------------------------------------------------------------------------------------------------------------------------------|
+| `mylabs.dev`     | Mailtrap                 | Redirect to `petr.ruzicka.dev`, AWS Route 53 NS delegation (`aws`, `k8s` subdomains)                                                  |
+| `ruzicka.dev`    | Cloudflare Email Routing | Blog redirect (`blog.ruzicka.dev` to `ruzickap.github.io`), GoatCounter analytics                                                     |
+| `ruzicka.eu.org` | -                        | Free [EU.org](https://nic.eu.org/) domain, delegated to Cloudflare name servers                                                       |
+| `xvx.cz`         | Google Workspace         | Zero Trust tunnel CNAME records, UptimeRobot status page redirect (`stats.xvx.cz`), rate limit of the andytrip analytics ingest paths |
 
 ### Cloudflare Zero Trust
 

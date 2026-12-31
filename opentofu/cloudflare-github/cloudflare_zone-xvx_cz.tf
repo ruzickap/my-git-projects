@@ -262,14 +262,15 @@ resource "cloudflare_ruleset" "stats_xvx_cz" {
   }]
 }
 
-# Rate limit for the cookieless-analytics collect path of the andytrip.xvx.cz EmDash Worker: anyone can POST
-# page views there, and each one spends D1 rows written of the account's daily Workers Free limit (100,000)
+# Rate limit for the cookieless-analytics ingest paths of the andytrip.xvx.cz EmDash Worker: anyone can POST
+# page views there, and each one spends D1 rows written of the account's daily Workers Free limit (100,000).
+# `/_/e` is the collect path, the plugin route is its fallback without the Astro integration
 # https://github.com/infinitnet/cookieless-analytics/blob/main/docs/install.md#cloudflare-notes
 # Free plan: one rule, path only (no host or method), per IP, 10 s period and block
 resource "cloudflare_ruleset" "xvx_cz_rate_limit" {
   zone_id     = cloudflare_zone.xvx_cz.id
   name        = "Rate limit andytrip.xvx.cz analytics"
-  description = "Rate limit the cookieless-analytics collect path of andytrip.xvx.cz"
+  description = "Rate limit the cookieless-analytics ingest paths of andytrip.xvx.cz"
   kind        = "zone"
   phase       = "http_ratelimit"
 
@@ -278,7 +279,7 @@ resource "cloudflare_ruleset" "xvx_cz_rate_limit" {
 
   rules = [{
     action      = "block"
-    expression  = "(http.request.uri.path eq \"/_/e\")"
+    expression  = "(http.request.uri.path in {\"/_/e\" \"/_emdash/api/plugins/cookieless-analytics/in\"})"
     description = "Block an IP sending over 30 analytics events in 10 s (a page view sends 2-3)"
     enabled     = true
     ratelimit = {
