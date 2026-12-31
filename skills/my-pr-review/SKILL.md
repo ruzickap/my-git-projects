@@ -4,8 +4,8 @@ description: >-
   Review a GitHub pull request with the ponytail-review skill and post the
   result to the PR as one GitHub review: a summary body plus an inline
   comment on the exact file:line of each finding. Supports dry-run. Use
-  whenever the user says "pr review <url>", "review PR #12", "review this
-  pull request", "do a code review of <PR link> and comment on it" - any
+  whenever the user says "pr review URL", "review PR #12", "review this
+  pull request", "do a code review of this PR link and comment on it" - any
   request to review someone's (or their own) PR. Not for addressing review
   comments that are already on a PR (that is my-pr-review-comments).
 license: Apache-2.0
