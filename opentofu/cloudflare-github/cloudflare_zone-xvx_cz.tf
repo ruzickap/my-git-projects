@@ -261,3 +261,31 @@ resource "cloudflare_ruleset" "stats_xvx_cz" {
     enabled     = true
   }]
 }
+
+# Rate limit for the cookieless-analytics collect path of the andytrip.xvx.cz EmDash Worker: anyone can POST
+# page views there, and each one spends D1 rows written of the account's daily Workers Free limit (100,000)
+# https://github.com/infinitnet/cookieless-analytics/blob/main/docs/install.md#cloudflare-notes
+# Free plan: one rule, path only (no host or method), per IP, 10 s period and block
+resource "cloudflare_ruleset" "xvx_cz_rate_limit" {
+  zone_id     = cloudflare_zone.xvx_cz.id
+  name        = "Rate limit andytrip.xvx.cz analytics"
+  description = "Rate limit the cookieless-analytics collect path of andytrip.xvx.cz"
+  kind        = "zone"
+  phase       = "http_ratelimit"
+
+  # The provider token gets Zone WAF Write in the same apply, avoid a 403 race
+  depends_on = [cloudflare_account_token.opentofu_cloudflare_github]
+
+  rules = [{
+    action      = "block"
+    expression  = "(http.request.uri.path eq \"/_/e\")"
+    description = "Block an IP sending over 30 analytics events in 10 s (a page view sends 2-3)"
+    enabled     = true
+    ratelimit = {
+      characteristics     = ["ip.src", "cf.colo.id"]
+      period              = 10
+      requests_per_period = 30
+      mitigation_timeout  = 10
+    }
+  }]
+}

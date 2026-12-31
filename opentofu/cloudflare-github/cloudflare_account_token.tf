@@ -54,6 +54,7 @@ locals {
     "Response Compression Write",  # manage compression rules via cloudflare_ruleset
     "Workers Routes Write",        # manage Workers Custom Domains via cloudflare_workers_custom_domain
     "Zone Settings Write",         # manage zone settings via cloudflare_zone_setting
+    "Zone WAF Write",              # manage rate limiting rules via cloudflare_ruleset
     "Zone Write",                  # manage zones via cloudflare_zone
     # keep-sorted end
   ]
