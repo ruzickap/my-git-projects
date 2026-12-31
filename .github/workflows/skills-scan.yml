@@ -19,61 +19,10 @@ on:
 permissions: {}
 
 env:
-  # renovate: datasource=github-tags depName=NVIDIA/skillspector
-  SKILLSPECTOR_VERSION: 2.14.0
   # renovate: datasource=pypi depName=cisco-ai-skill-scanner
   SKILL_SCANNER_VERSION: 2.3.4
 
 jobs:
-  skillspector:
-    name: 🛡️ SkillSpector
-    runs-on: ubuntu-26.04-arm
-    timeout-minutes: 15
-    permissions:
-      contents: read # Required to checkout repository.
-      security-events: write # Required to upload SARIF results.
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: 📦 Install SkillSpector
-        run: |
-          pipx install "git+https://github.com/NVIDIA/skillspector.git@v${SKILLSPECTOR_VERSION}"
-
-      - name: 🔍 Run SkillSpector
-        id: skillspector
-        run: |
-          mkdir -p skillspector-sarif
-          FAILED_SKILLS=""
-          while IFS= read -r SKILL_DIR; do
-            SKILL_NAME=$(basename "${SKILL_DIR}")
-            echo "::group::${SKILL_NAME}"
-            skillspector scan "${SKILL_DIR}" --no-llm --format sarif --output "skillspector-${SKILL_NAME}.sarif" || true
-            if [[ -s "skillspector-${SKILL_NAME}.sarif" ]]; then
-              jq --arg ID "skillspector/${SKILL_NAME}/" '.runs[].automationDetails.id = $ID' "skillspector-${SKILL_NAME}.sarif" > "skillspector-sarif/${SKILL_NAME}.sarif"
-            fi
-            skillspector scan "${SKILL_DIR}" --no-llm --format markdown --output "skillspector-${SKILL_NAME}.md" || FAILED_SKILLS="${FAILED_SKILLS} ${SKILL_NAME}"
-            tee -a "${GITHUB_STEP_SUMMARY}" < "skillspector-${SKILL_NAME}.md"
-            echo "::endgroup::"
-          done < <(find skills -mindepth 2 -maxdepth 2 -name SKILL.md -exec dirname {} \; | sort)
-          echo "failed_skills=${FAILED_SKILLS}" | tee -a "${GITHUB_OUTPUT}"
-
-      - name: 📤 Upload SARIF results
-        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
-        if: always() && hashFiles('skillspector-sarif/*.sarif') != ''
-        with:
-          sarif_file: skillspector-sarif
-
-      - name: 🚦 Check SkillSpector results
-        env:
-          FAILED_SKILLS: ${{ steps.skillspector.outputs.failed_skills }}
-        run: |
-          if [[ -n "${FAILED_SKILLS}" ]]; then
-            echo "::error::❌ SkillSpector failed for:${FAILED_SKILLS}"
-            exit 1
-          fi
-
   cisco-skill-scanner:
     name: 🔐 Cisco Skill Scanner
     runs-on: ubuntu-26.04-arm
@@ -106,3 +55,13 @@ jobs:
           skill-scanner scan-all skills --recursive --check-overlap --use-behavioral --use-trigger --policy low-noise --format markdown --detailed --output skill-scanner.md --fail-on-severity high || EXIT_CODE=$?
           tee -a "${GITHUB_STEP_SUMMARY}" < skill-scanner.md
           exit "${EXIT_CODE:-0}"
+
+  skillevaluator:
+    name: 🧪 SkillEvaluator
+    permissions:
+      contents: read # Required to checkout repository.
+    # Stable channel pins the matching scanner image (includes SkillSpector)
+    uses: NVIDIA/SkillEvaluator/.github/workflows/skill-checks-stable.yml@29deb79c358789b415f474922db81139fb5b1f3e # v1.5.0
+    with:
+      paths: skills
+      min-score: 70
