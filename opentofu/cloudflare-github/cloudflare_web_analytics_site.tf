@@ -38,8 +38,9 @@ resource "cloudflare_ruleset" "xvx_cz_config_settings" {
     action_parameters = {
       disable_rum = true
     }
-    expression  = "(http.host ne \"andytrip.${cloudflare_zone.xvx_cz.name}\")"
-    description = "Disable the Web Analytics beacon outside andytrip.xvx.cz"
+    # The EmDash admin is excluded too, the cloudflare-analytics plugin would count editing as visits
+    expression  = "(http.host ne \"andytrip.${cloudflare_zone.xvx_cz.name}\") or starts_with(http.request.uri.path, \"/_emdash\")"
+    description = "Disable the Web Analytics beacon outside andytrip.xvx.cz and in its EmDash admin"
     enabled     = true
   }]
 }

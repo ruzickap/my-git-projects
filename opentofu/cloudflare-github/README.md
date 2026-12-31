@@ -182,20 +182,12 @@ ready-to-use URLs with embedded credentials.
 
 The `xvx.cz` site injects the beacon only into `andytrip.xvx.cz`: a
 Configuration Rule (`disable_rum`) turns it off for every other `xvx.cz`
-hostname. The EmDash site there reads the data back with the
-`cloudflare-analytics` plugin.
+hostname and for the EmDash admin (`/_emdash`), so editing isn't counted.
+The EmDash site there reads the data back with the `cloudflare-analytics`
+plugin.
 
-### Cloudflare Turnstile
-
-Not managed here: account API tokens don't support Turnstile (see the
-[compatibility matrix](https://developers.cloudflare.com/fundamentals/api/get-started/account-owned-tokens/#compatibility-matrix)).
-The `andytrip.xvx.cz forms` widget (managed mode, hostnames `andytrip.xvx.cz`
-and `andytrip-xvx-cz-preview.mylabs.workers.dev`) is created in the dashboard.
-Its keys go to SSM (`TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`) from
-KeePassXC by the [`opentofu/aws`](../aws/) module.
-
-The Web Analytics site tag, its read token and the Turnstile keys are stored
-in AWS SSM under `/github/ruzickap/andytrip.xvx.cz/`. Read them with
+The Web Analytics site tag and its read token are stored in AWS SSM under
+`/github/ruzickap/andytrip.xvx.cz/`. Read them with
 `fnox get <KEY>` in `ruzickap/andytrip.xvx.cz` and enter them in the plugin
 settings in the EmDash admin.
 
