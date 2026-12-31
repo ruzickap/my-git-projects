@@ -45,7 +45,7 @@ terraform {
     }
     uptimerobot = {
       source  = "uptimerobot/uptimerobot"
-      version = "1.16.0"
+      version = "1.16.1"
     }
     # keep-sorted end
   }
