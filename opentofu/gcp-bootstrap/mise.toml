@@ -1,0 +1,27 @@
+[tools]
+opentofu = "1.13.14"
+fnox = "1.59.0"
+
+# fnox (fnox.toml) injects TF_VAR_* secrets from AWS SSM Parameter Store
+# GOOGLE_OAUTH_ACCESS_TOKEN: personal Google account without changing the Application Default Credentials
+[tasks.init]
+description = "Run tofu init with secrets from fnox"
+run = "GOOGLE_OAUTH_ACCESS_TOKEN=$(gcloud auth print-access-token --account petr.ruzicka@gmail.com) fnox exec -- tofu init"
+
+[tasks.plan]
+description = "Run tofu plan with secrets from fnox"
+run = "GOOGLE_OAUTH_ACCESS_TOKEN=$(gcloud auth print-access-token --account petr.ruzicka@gmail.com) fnox exec -- tofu plan"
+
+[tasks.apply]
+description = "Run tofu apply with secrets from fnox"
+run = "GOOGLE_OAUTH_ACCESS_TOKEN=$(gcloud auth print-access-token --account petr.ruzicka@gmail.com) fnox exec -- tofu apply"
+
+[tasks.tofu]
+description = "Run any tofu command with secrets from fnox (mise run tofu output)"
+run = "GOOGLE_OAUTH_ACCESS_TOKEN=$(gcloud auth print-access-token --account petr.ruzicka@gmail.com) fnox exec -- tofu"
+
+# Deletes the state bucket + project - fails while the bucket holds any object (force_destroy = false)
+[tasks.destroy]
+description = "Destroy the state bucket, project and budget (asks first)"
+confirm = { message = "⚠️ Destroy gs://ruzickap-gcp-tfstate, project ruzickap-gcp-tfstate and the budget? State of other code must be deleted first!", default = "no" }
+run = "GOOGLE_OAUTH_ACCESS_TOKEN=$(gcloud auth print-access-token --account petr.ruzicka@gmail.com) fnox exec -- tofu destroy"
