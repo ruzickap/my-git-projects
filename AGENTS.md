@@ -78,10 +78,12 @@ KeePassXC (see below); with mise active, just run `tofu init` and `tofu plan` /
   SSM `/account/oci/ruzickap/api-key/oci_private_key` (one-line PEM with
   literal `\n`, synced from KeePassXC by `opentofu/aws`). CI:
   `tofu-oci.yml`. Must stay in OCI Always Free (home region precondition).
-- `opentofu/gcp-bootstrap/` - GCP project + GCS bucket `ruzickap-gcp-tfstate`
-  (state of GCP code, one prefix per consumer via IAM conditions) and the GCP
-  budget alert. **Local** encrypted state, no CI - apply it before the code
-  using the bucket. mise tasks use a gmail `GOOGLE_OAUTH_ACCESS_TOKEN`.
+- `opentofu/gcp-bootstrap/` - GCP project `gcp-bootstrap-<YYMMDDhhmm>` + GCS
+  bucket `ruzickap-gcp-tfstate` (state of GCP code, one prefix per consumer
+  via IAM conditions), the CI service account `tofu-ci` with its Workload
+  Identity Federation for `tofu-gcp.yml`, and the GCP budget alert. **Local**
+  encrypted state, no CI - apply it before the code using the bucket. mise
+  tasks use a gmail `GOOGLE_OAUTH_ACCESS_TOKEN`.
 - Provider versions are **pinned exactly** in `main.tf` (e.g. `aws = 6.48.0`);
   Renovate bumps them. Keep `required_providers` blocks sorted (`keep-sorted`).
 - `opentofu/aws/` runs `tofu test` in CI (`tofu-aws-tests.yml`):
