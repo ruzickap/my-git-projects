@@ -39,7 +39,7 @@ flowchart TB
   end
   subgraph project["☁️ Project gcp-vm-YYMMDDhhmm"]
     iap["🛡️ IAP TCP forwarding<br/>35.235.240.0/20"]
-    subgraph vpc["🕸️ VPC - subnet us-east1 (IPv4 + IPv6)"]
+    subgraph vpc["🕸️ VPC<br/>subnet us-east1 (IPv4 + IPv6)"]
       vm["🖥️ vm01<br/>e2-micro, Debian 13<br/>30 GB pd-standard"]
     end
     apis["🧩 Google APIs<br/>Private Google Access"]
