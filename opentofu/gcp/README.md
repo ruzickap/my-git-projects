@@ -105,10 +105,10 @@ secret.
 
 ### Outputs
 
-| Name              | Sensitive | Description                               |
-|-------------------|-----------|-------------------------------------------|
-| `ssh_command`     | No        | SSH to the VM over IPv6                   |
-| `ssh_command_iap` | No        | SSH to the VM through IAP (without IPv6)  |
+| Name              | Sensitive | Description                              |
+|-------------------|-----------|------------------------------------------|
+| `ssh_command`     | No        | SSH to the VM over IPv6                  |
+| `ssh_command_iap` | No        | SSH to the VM through IAP (without IPv6) |
 
 ## Never paying - GCP free tier
 
