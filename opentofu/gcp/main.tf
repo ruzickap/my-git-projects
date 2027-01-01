@@ -178,8 +178,8 @@ data "http" "github_ssh_keys" {
 
   lifecycle {
     postcondition {
-      condition     = self.status_code == 200 && trimspace(self.response_body) != ""
-      error_message = "No SSH keys from ${self.url} (HTTP ${self.status_code}) - the VM would lose all SSH access"
+      condition     = self.status_code == 200 && trimspace(self.response_body) != "" && alltrue([for key in split("\n", trimspace(self.response_body)) : can(regex("^(ssh-|ecdsa-|sk-)", trimspace(key)))])
+      error_message = "No valid SSH keys from ${self.url} (HTTP ${self.status_code}) - the VM would lose all SSH access"
     }
   }
 }
@@ -217,6 +217,7 @@ resource "google_compute_instance" "this" {
     enable-oslogin         = "FALSE"
     ssh-keys               = join("\n", [for key in split("\n", trimspace(data.http.github_ssh_keys.response_body)) : "${local.ssh_user}:${trimspace(key)}"])
     # Runs on every boot - SSHGuard blocks SSH brute-force sources (nftables), IAP range must never be blocked
+    # Block the whole /64 - one IPv6 attacker owns at least a /64
     startup-script = <<-EOT
       #!/usr/bin/env bash
       set -euo pipefail
@@ -224,6 +225,7 @@ resource "google_compute_instance" "this" {
         apt-get update -q
         DEBIAN_FRONTEND=noninteractive apt-get install -y -q sshguard
       fi
+      grep -q '^IPV6_SUBNET=64$' /etc/sshguard/sshguard.conf || echo 'IPV6_SUBNET=64' >> /etc/sshguard/sshguard.conf
       printf '%s\n' 127.0.0.0/8 ::1/128 ${join(" ", google_compute_firewall.allow_iap_ssh.source_ranges)} > /etc/sshguard/whitelist
       systemctl restart sshguard
     EOT

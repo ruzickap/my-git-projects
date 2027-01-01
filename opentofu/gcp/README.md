@@ -27,7 +27,7 @@ Workload Identity Federation and the budget alert),
 **encrypted** using OpenTofu state encryption (the plan files too).
 
 ```mermaid
-flowchart LR
+flowchart TB
   user(["👤 petr.ruzicka@gmail.com"])
   gha(["⚙️ GitHub Actions<br/>tofu-gcp.yml"])
   internet(["🌐 IPv6 Internet"])
@@ -173,6 +173,14 @@ eval "$(mise run tofu output -raw ssh_command_iap)"
 
 Do not use `gcloud compute ssh` - it adds its own keys to the VM metadata,
 which the next apply removes.
+
+The startup script (SSHGuard) runs only at boot. After changing it, apply
+and run it on the VM:
+
+```bash
+cd opentofu/gcp || exit
+eval "$(mise run tofu output -raw ssh_command_iap) sudo google_metadata_script_runner startup"
+```
 
 ## Delete Everything
 
