@@ -194,7 +194,7 @@ resource "google_iam_workload_identity_pool_provider" "github" {
     "google.subject"       = "assertion.sub"
     "attribute.repository" = "assertion.repository"
   }
-  attribute_condition = "assertion.sub == 'repo:ruzickap/my-git-projects:ref:refs/heads/main' || assertion.sub == 'repo:ruzickap/my-git-projects:pull_request'"
+  attribute_condition = join(" || ", [for ref in ["ref:refs/heads/main", "pull_request"] : "assertion.sub == \"repo:${local.github_repository}:${ref}\""])
 
   oidc {
     issuer_uri = "https://token.actions.githubusercontent.com"
