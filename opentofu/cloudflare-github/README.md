@@ -236,6 +236,7 @@ and read by `fnox` in the repositories that use them:
 | SSM parameter                                                             | Used by                                                    |
 |---------------------------------------------------------------------------|------------------------------------------------------------|
 | `/github/ruzickap/andytrip.xvx.cz/MAILTRAP_API_TOKEN`                     | `ruzickap/andytrip.xvx.cz`                                 |
+| `/github/ruzickap/ansible-my_workstation/peru.xvx.cz/MAILTRAP_API_TOKEN`  | `ruzickap/ansible-my_workstation`, `~/bin/pkgs_upgrade.sh` |
 | `/github/ruzickap/ansible-openwrt/gate.xvx.cz/MSMTP_AUTH_PASSWORD`        | `ruzickap/ansible-openwrt`                                 |
 | `/github/ruzickap/ansible-openwrt/gate-bracha.xvx.cz/MSMTP_AUTH_PASSWORD` | `ruzickap/ansible-openwrt`                                 |
 | `/github/ruzickap/ansible-raspberry-pi-os/ansible/MSMTP_AUTH_PASSWORD`    | `ruzickap/ansible-raspberry-pi-os`                         |
