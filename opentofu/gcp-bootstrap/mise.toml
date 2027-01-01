@@ -1,0 +1,55 @@
+[tools]
+opentofu = "1.13.14"
+fnox = "1.59.0"
+
+# fnox (fnox.toml) injects TF_VAR_* secrets from AWS SSM Parameter Store
+# GOOGLE_OAUTH_ACCESS_TOKEN: personal Google account without changing the Application Default Credentials,
+# the task fails when gcloud fails (no fallback to the Application Default Credentials)
+[tasks.init]
+description = "Run tofu init with secrets from fnox"
+interactive = true
+env = { GOOGLE_OAUTH_ACCESS_TOKEN = "{{ exec(command='gcloud auth print-access-token --account petr.ruzicka@gmail.com') }}" }
+run = "fnox exec -- tofu init"
+
+[tasks.plan]
+description = "Run tofu plan with secrets from fnox"
+interactive = true
+env = { GOOGLE_OAUTH_ACCESS_TOKEN = "{{ exec(command='gcloud auth print-access-token --account petr.ruzicka@gmail.com') }}" }
+run = "fnox exec -- tofu plan"
+
+[tasks.apply]
+description = "Run tofu apply with secrets from fnox"
+interactive = true
+env = { GOOGLE_OAUTH_ACCESS_TOKEN = "{{ exec(command='gcloud auth print-access-token --account petr.ruzicka@gmail.com') }}" }
+run = "fnox exec -- tofu apply"
+
+[tasks.tofu]
+description = "Run any tofu command with secrets from fnox (mise run tofu output)"
+interactive = true
+env = { GOOGLE_OAUTH_ACCESS_TOKEN = "{{ exec(command='gcloud auth print-access-token --account petr.ruzicka@gmail.com') }}" }
+run = "fnox exec -- tofu"
+
+# Saves a destroy plan first (checks fnox, local state and access), then deletes all state files
+# (incl. old versions) after typing the bucket name and applies the plan: bucket + project + budget
+[tasks.destroy]
+description = "Delete all state files, the state bucket, project and budget (asks first)"
+interactive = true
+confirm = { message = "⚠️ Destroy gs://ruzickap-gcp-tfstate (incl. the state of other code), project ruzickap-gcp-tfstate and the budget?", default = "no" }
+env = { GOOGLE_OAUTH_ACCESS_TOKEN = "{{ exec(command='gcloud auth print-access-token --account petr.ruzicka@gmail.com') }}" }
+run = '''
+set -eu
+BUCKET="ruzickap-gcp-tfstate"
+ACCOUNT="petr.ruzicka@gmail.com"
+PLAN=$(mktemp)
+trap 'rm -f "${PLAN}"' EXIT
+fnox exec -- tofu plan -destroy -out="${PLAN}"
+OBJECTS=$(gcloud storage ls --all-versions --recursive "gs://${BUCKET}/**" --account "${ACCOUNT}" 2> /dev/null || true)
+printf '%s\n' "${OBJECTS:-No state files in gs://${BUCKET}}"
+printf '⚠️ Point of no return - type the bucket name "%s" to delete the state files above and apply the destroy plan: ' "${BUCKET}"
+read -r ANSWER
+[ "${ANSWER}" = "${BUCKET}" ] || { echo "❌ Aborted"; exit 1; }
+if [ -n "${OBJECTS}" ]; then
+  gcloud storage rm --all-versions --recursive "gs://${BUCKET}/**" --account "${ACCOUNT}"
+fi
+fnox exec -- tofu apply "${PLAN}"
+'''
