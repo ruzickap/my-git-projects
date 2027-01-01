@@ -86,7 +86,12 @@ Application Default Credentials are not changed. fnox (`fnox.toml`) reads
 
 `local.state_consumers` maps a state prefix to a principal. The principal gets
 `roles/storage.objectUser` with an IAM condition: list the bucket + objects
-under its prefix only. The principal must exist before it is added.
+under its prefix only.
+
+- The principal must exist - apply fails for a missing service account
+  (e.g. `tofu-ci` before the first apply of `opentofu/gcp`)
+- A deleted and re-created service account is a new identity - run
+  `mise run apply` here again, otherwise its CI gets HTTP 403 on `tofu init`
 
 ### Budget Alert (`monthly-account-budget`)
 
@@ -104,9 +109,19 @@ under its prefix only. The principal must exist before it is added.
 
 ## Run OpenTofu
 
+The first apply skips the bucket access of the consumers that do not exist
+yet - apply again after they are created:
+
 ```bash
 cd opentofu/gcp-bootstrap || exit
 mise run init
+mise run tofu apply -exclude=google_storage_bucket_iam_member.state_consumers
+```
+
+Later:
+
+```bash
+cd opentofu/gcp-bootstrap || exit
 mise run plan
 mise run apply
 mise run tofu output
@@ -134,12 +149,14 @@ cd opentofu/gcp-bootstrap || exit
 mise run destroy
 ```
 
-`mise run destroy` asks three times:
+`mise run destroy` asks:
 
 1. mise confirmation (default "no")
 2. if the bucket holds any objects, it lists them (incl. old versions) and
-   deletes them only after you type the bucket name
-3. `tofu destroy` asks for "yes"
+   deletes them only after you type the bucket name - **the point of no
+   return**: `tofu destroy` then runs without asking again, so the
+   resources are not left without their state files
+3. with an empty bucket, `tofu destroy` asks for "yes"
 
 It deletes the state files, the budget, the bucket and the project. The
 project stays "pending deletion" for 30 days and the project ID can not be

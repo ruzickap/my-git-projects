@@ -28,12 +28,15 @@ run = '''
 BUCKET="ruzickap-gcp-tfstate"
 ACCOUNT="petr.ruzicka@gmail.com"
 OBJECTS=$(gcloud storage ls --all-versions --recursive "gs://${BUCKET}/**" --account "${ACCOUNT}" 2> /dev/null || true)
+APPROVE=""
 if [ -n "${OBJECTS}" ]; then
   printf '%s\n' "${OBJECTS}"
   printf '⚠️ The state files above will be deleted - type the bucket name "%s" to continue: ' "${BUCKET}"
   read -r ANSWER
   [ "${ANSWER}" = "${BUCKET}" ] || { echo "❌ Aborted"; exit 1; }
   gcloud storage rm --all-versions --recursive "gs://${BUCKET}/**" --account "${ACCOUNT}"
+  # No way back once the state files are gone - do not ask again
+  APPROVE="-auto-approve"
 fi
-GOOGLE_OAUTH_ACCESS_TOKEN=$(gcloud auth print-access-token --account "${ACCOUNT}") fnox exec -- tofu destroy
+GOOGLE_OAUTH_ACCESS_TOKEN=$(gcloud auth print-access-token --account "${ACCOUNT}") fnox exec -- tofu destroy ${APPROVE}
 '''

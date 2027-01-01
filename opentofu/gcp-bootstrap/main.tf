@@ -34,7 +34,7 @@ locals {
   gcp_region = "us-east1"
   # User email address used for ownership
   my_email = "petr.ruzicka@gmail.com"
-  # State prefix => principal allowed to read/write it (the principal must exist before it is added here)
+  # State prefix => principal allowed to read/write it (a missing principal fails the apply - see README)
   state_consumers = {
     "ruzickap/my-git-projects/opentofu/gcp" = "serviceAccount:tofu-ci@ruzickap-my-gcp.iam.gserviceaccount.com"
   }
