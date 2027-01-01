@@ -61,9 +61,9 @@ flowchart TB
   class wif,sa,iap sec
   class vm compute
   class apis,gcs svc
-  style tfstate fill:#fff7ed,stroke:#ea580c
-  style project fill:#eff6ff,stroke:#2563eb
-  style vpc fill:#f0fdf4,stroke:#16a34a
+  style tfstate fill:#fed7aa,stroke:#ea580c,color:#000
+  style project fill:#eff6ff,stroke:#2563eb,color:#000
+  style vpc fill:#f0fdf4,stroke:#16a34a,color:#000
 ```
 
 ## Architecture
