@@ -3,7 +3,7 @@
 OpenTofu Infrastructure as Code project managing the Google Cloud Storage
 bucket `ruzickap-gcp-tfstate` for state files of other (current and future)
 OpenTofu / Terraform code and the CI identity of
-`tofu-gcp.yml`, in the GCP
+[`tofu-gcp.yml`](../../.github/workflows/tofu-gcp.yml), in the GCP
 [free tier](https://cloud.google.com/free/docs/free-cloud-features#free-tier-usage-limits).
 
 ## Overview
@@ -140,7 +140,7 @@ mise run tofu output github_actions_auth
 
 After the first apply (and every re-create), put the `github_actions_auth`
 values into `.github/workflows/tofu-gcp.yml` and the `service_account` into
-`tofu_ci_member` in `opentofu/gcp/main.tf`.
+`tofu_ci_member` in [`opentofu/gcp`](../gcp/main.tf).
 
 ## Use the Bucket as a Backend
 

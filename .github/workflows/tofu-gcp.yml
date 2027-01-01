@@ -1,0 +1,124 @@
+---
+# GitHub Actions workflow for OpenTofu infrastructure provisioning
+# Manages the GCP free tier VM (project, network, Workload Identity Federation)
+name: tofu-gcp
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "Action to perform"
+        required: true
+        default: "plan"
+        type: choice
+        options:
+          - plan
+          - apply
+          # No destroy - run mise run destroy locally (README)
+          - drift
+  pull_request:
+    types: [opened, reopened, synchronize, labeled]
+    paths:
+      - opentofu/gcp/**
+      - "!opentofu/gcp/README.md"
+      # Local tooling only (mise + fnox), CI does not use them
+      - "!opentofu/gcp/fnox.toml"
+      - "!opentofu/gcp/mise.toml"
+  push:
+    branches: [main]
+    paths:
+      - opentofu/gcp/**
+      - "!opentofu/gcp/README.md"
+      - "!opentofu/gcp/fnox.toml"
+      - "!opentofu/gcp/mise.toml"
+  schedule:
+    - cron: "0 1 * * 0"
+
+permissions: {}
+
+env:
+  TF_VAR_opentofu_encryption_passphrase: ${{ secrets.TF_VAR_OPENTOFU_ENCRYPTION_PASSPHRASE }}
+
+jobs:
+  tofu-gcp:
+    runs-on: ubuntu-26.04-arm
+    # Label events plan only for the tofu labels (Renovate adds 3 labels to each PR)
+    if: github.event.action != 'labeled' || github.event.label.name == 'tofu-apply' || github.event.label.name == 'tofu-plan'
+    permissions:
+      actions: read # Required to identify workflow run.
+      checks: write # Required to add status summary.
+      contents: read # Required to checkout repository.
+      id-token: write # Required to impersonate GCP service account via OIDC.
+      issues: write # Required to open issue on drift.
+      pull-requests: write # Required to add PR comment.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Remove tofu labels from PR
+        if: github.event_name == 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh pr edit "${{ github.event.pull_request.number }}" --remove-label tofu-apply --remove-label tofu-plan
+
+      # Values from: mise run tofu output github_actions_auth in opentofu/gcp-bootstrap (not secrets)
+      # tofu-ci can access the state prefix in gs://ruzickap-gcp-tfstate (opentofu/gcp-bootstrap)
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          # shortcut: hardcoded, update them after each (re-)create of opentofu/gcp-bootstrap (README)
+          workload_identity_provider: projects/457433341686/locations/global/workloadIdentityPools/github/providers/my-git-projects
+          service_account: tofu-ci@gcp-bootstrap-2701011321.iam.gserviceaccount.com
+
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
+        with:
+          tofu_wrapper: false
+
+      - uses: op5dev/tf-via-pr@e9a2a7713c2b210c6fe6c9668121ea7e2c7e351a # v13.7.11
+        id: tofu
+        with:
+          # Manual apply: fresh plan + apply of main - the saved PR plan was already used by the merge-time apply
+          arg-auto-approve: ${{ inputs.action == 'apply' }}
+          arg-lock: ${{ github.event_name == 'push' || contains(github.event.pull_request.labels.*.name, 'tofu-apply') || inputs.action == 'apply' }}
+          # Parallel runs wait for the state lock (gcs backend) instead of failing
+          arg-lock-timeout: 10m
+          command: ${{ (github.event_name == 'push' || contains(github.event.pull_request.labels.*.name, 'tofu-apply') || inputs.action == 'apply') && 'apply' || 'plan' }}
+          comment-pr: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'never' || 'always' }}
+          expand-diff: true
+          plan-encrypt: ${{ secrets.TF_VAR_OPENTOFU_ENCRYPTION_PASSPHRASE }}
+          retention-days: 7
+          tool: tofu
+          working-directory: opentofu/gcp
+
+      - name: Open issue on drift
+        if: (github.event_name == 'schedule' || inputs.action == 'drift') && steps.tofu.outputs.exitcode != 0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TOFU_OUTPUTS_DIFF: ${{ steps.tofu.outputs.diff }}
+          TOFU_OUTPUTS_RUN: ${{ steps.tofu.outputs.run-url }}
+          TOFU_OUTPUTS_RESULT: ${{ steps.tofu.outputs.result }}
+        run: |
+          BODY="
+          ### Diff of changes
+
+          [View log.](${TOFU_OUTPUTS_RUN})
+
+          \`\`\`diff
+          ${TOFU_OUTPUTS_DIFF}
+          \`\`\`
+
+          \`\`\`hcl
+          ${TOFU_OUTPUTS_RESULT}
+          \`\`\`
+          "
+          # Title must not contain "Configuration drift detected" - tofu-cloudflare-github.yml searches for it
+          TITLE="OpenTofu GCP drift detected"
+          # Comment on the open drift issue instead of opening a new one every week
+          ISSUE=$(gh issue list --state open --search "in:title \"${TITLE}\"" --json number --jq '.[0].number // empty')
+          if [[ -n "${ISSUE}" ]]; then
+            gh issue comment "${ISSUE}" --body "${BODY}"
+          else
+            gh issue create --title "${TITLE}" --body "${BODY}"
+          fi
