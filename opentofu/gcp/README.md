@@ -32,19 +32,17 @@ flowchart TB
   gha(["⚙️ GitHub Actions<br/>tofu-gcp.yml"])
   internet(["🌐 IPv6 Internet"])
 
-  subgraph billing["💳 Billing account"]
-    subgraph tfstate["🗄️ Project gcp-bootstrap-YYMMDDhhmm"]
-      gcs[("🪣 gs://ruzickap-gcp-tfstate<br/>encrypted state")]
-      wif["🔑 Workload Identity<br/>pool github"]
-      sa["🤖 Service account<br/>tofu-ci"]
+  subgraph tfstate["🗄️ Project gcp-bootstrap-YYMMDDhhmm"]
+    gcs[("🪣 gs://ruzickap-gcp-tfstate<br/>encrypted state")]
+    wif["🔑 Workload Identity<br/>pool github"]
+    sa["🤖 Service account<br/>tofu-ci"]
+  end
+  subgraph project["☁️ Project gcp-vm-YYMMDDhhmm"]
+    iap["🛡️ IAP TCP forwarding<br/>35.235.240.0/20"]
+    subgraph vpc["🕸️ VPC - subnet us-east1 (IPv4 + IPv6)"]
+      vm["🖥️ vm01<br/>e2-micro, Debian 13<br/>30 GB pd-standard"]
     end
-    subgraph project["☁️ Project gcp-vm-YYMMDDhhmm"]
-      iap["🛡️ IAP TCP forwarding<br/>35.235.240.0/20"]
-      subgraph vpc["🕸️ VPC - subnet us-east1 (IPv4 + IPv6)"]
-        vm["🖥️ vm01<br/>e2-micro, Debian 13<br/>30 GB pd-standard"]
-      end
-      apis["🧩 Google APIs<br/>Private Google Access"]
-    end
+    apis["🧩 Google APIs<br/>Private Google Access"]
   end
 
   gha -- OIDC --> wif --> sa
@@ -63,7 +61,6 @@ flowchart TB
   class wif,sa,iap sec
   class vm compute
   class apis,gcs svc
-  style billing fill:#f5f3ff,stroke:#7c3aed
   style tfstate fill:#fff7ed,stroke:#ea580c
   style project fill:#eff6ff,stroke:#2563eb
   style vpc fill:#f0fdf4,stroke:#16a34a
