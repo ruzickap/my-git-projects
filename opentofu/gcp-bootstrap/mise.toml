@@ -30,11 +30,11 @@ env = { GOOGLE_OAUTH_ACCESS_TOKEN = "{{ exec(command='gcloud auth print-access-t
 run = "fnox exec -- tofu"
 
 # Saves a destroy plan first (checks fnox, local state and access), then deletes all state files
-# (incl. old versions) after typing the bucket name and applies the plan: bucket + project + budget
+# (incl. old versions) after typing the bucket name and applies the plan: bucket + project + tofu-ci + budget
 [tasks.destroy]
 description = "Delete all state files, the state bucket, project and budget (asks first)"
 interactive = true
-confirm = { message = "⚠️ Destroy gs://ruzickap-gcp-tfstate (incl. the state of other code), project ruzickap-gcp-tfstate and the budget?", default = "no" }
+confirm = { message = "⚠️ Destroy gs://ruzickap-gcp-tfstate (incl. the state of other code), the bootstrap project (incl. the CI identity tofu-ci) and the budget?", default = "no" }
 env = { GOOGLE_OAUTH_ACCESS_TOKEN = "{{ exec(command='gcloud auth print-access-token --account petr.ruzicka@gmail.com') }}" }
 run = '''
 set -eu
