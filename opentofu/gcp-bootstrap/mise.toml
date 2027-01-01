@@ -20,8 +20,20 @@ run = "GOOGLE_OAUTH_ACCESS_TOKEN=$(gcloud auth print-access-token --account petr
 description = "Run any tofu command with secrets from fnox (mise run tofu output)"
 run = "GOOGLE_OAUTH_ACCESS_TOKEN=$(gcloud auth print-access-token --account petr.ruzicka@gmail.com) fnox exec -- tofu"
 
-# Deletes the state bucket + project - fails while the bucket holds any object (force_destroy = false)
+# Deletes all state files (incl. old versions) after typing the bucket name, then the bucket + project + budget
 [tasks.destroy]
-description = "Destroy the state bucket, project and budget (asks first)"
-confirm = { message = "⚠️ Destroy gs://ruzickap-gcp-tfstate, project ruzickap-gcp-tfstate and the budget? State of other code must be deleted first!", default = "no" }
-run = "GOOGLE_OAUTH_ACCESS_TOKEN=$(gcloud auth print-access-token --account petr.ruzicka@gmail.com) fnox exec -- tofu destroy"
+description = "Delete all state files, the state bucket, project and budget (asks first)"
+confirm = { message = "⚠️ Destroy gs://ruzickap-gcp-tfstate (incl. the state of other code), project ruzickap-gcp-tfstate and the budget?", default = "no" }
+run = '''
+BUCKET="ruzickap-gcp-tfstate"
+ACCOUNT="petr.ruzicka@gmail.com"
+OBJECTS=$(gcloud storage ls --all-versions --recursive "gs://${BUCKET}/**" --account "${ACCOUNT}" 2> /dev/null || true)
+if [ -n "${OBJECTS}" ]; then
+  printf '%s\n' "${OBJECTS}"
+  printf '⚠️ The state files above will be deleted - type the bucket name "%s" to continue: ' "${BUCKET}"
+  read -r ANSWER
+  [ "${ANSWER}" = "${BUCKET}" ] || { echo "❌ Aborted"; exit 1; }
+  gcloud storage rm --all-versions --recursive "gs://${BUCKET}/**" --account "${ACCOUNT}"
+fi
+GOOGLE_OAUTH_ACCESS_TOKEN=$(gcloud auth print-access-token --account "${ACCOUNT}") fnox exec -- tofu destroy
+'''

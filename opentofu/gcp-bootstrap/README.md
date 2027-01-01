@@ -127,17 +127,20 @@ terraform {
 
 ## Delete Everything
 
-Rarely needed. Destroy (or migrate) all code using the bucket first, then
-delete all objects including old versions:
+Rarely needed. Destroy (or migrate) all code using the bucket first:
 
 ```bash
-gcloud storage ls --all-versions --recursive gs://ruzickap-gcp-tfstate --account petr.ruzicka@gmail.com
-gcloud storage rm --all-versions --recursive "gs://ruzickap-gcp-tfstate/**" --account petr.ruzicka@gmail.com
 cd opentofu/gcp-bootstrap || exit
 mise run destroy
 ```
 
-`mise run destroy` asks for a confirmation (default "no"), then `tofu destroy`
-asks again. It deletes the budget, the bucket and the project. The project
-stays "pending deletion" for 30 days and the project ID can not be reused;
-the bucket name can be reused after the deletion.
+`mise run destroy` asks three times:
+
+1. mise confirmation (default "no")
+2. if the bucket holds any objects, it lists them (incl. old versions) and
+   deletes them only after you type the bucket name
+3. `tofu destroy` asks for "yes"
+
+It deletes the state files, the budget, the bucket and the project. The
+project stays "pending deletion" for 30 days and the project ID can not be
+reused; the bucket name can be reused after the deletion.

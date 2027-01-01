@@ -72,6 +72,7 @@ provider "google" {
 # deletion_policy DELETE for `mise run destroy` - the bucket (force_destroy = false) is deleted first and refuses it while not empty
 # trivy:ignore:GCP-0079 Personal project - default Admin Activity audit logs are enough, Data Access logs are charged
 resource "google_project" "this" {
+  # checkov:skip=CKV2_GCP_5:Personal project - default Admin Activity audit logs are enough, Data Access logs are charged
   name                = local.gcp_project_id
   project_id          = local.gcp_project_id
   billing_account     = local.gcp_billing_account_id
