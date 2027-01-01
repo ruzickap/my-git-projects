@@ -7,21 +7,25 @@ fnox = "1.59.0"
 # the task fails when gcloud fails (no fallback to the Application Default Credentials)
 [tasks.init]
 description = "Run tofu init with secrets from fnox"
+interactive = true
 env = { GOOGLE_OAUTH_ACCESS_TOKEN = "{{ exec(command='gcloud auth print-access-token --account petr.ruzicka@gmail.com') }}" }
 run = "fnox exec -- tofu init"
 
 [tasks.plan]
 description = "Run tofu plan with secrets from fnox"
+interactive = true
 env = { GOOGLE_OAUTH_ACCESS_TOKEN = "{{ exec(command='gcloud auth print-access-token --account petr.ruzicka@gmail.com') }}" }
 run = "fnox exec -- tofu plan"
 
 [tasks.apply]
 description = "Run tofu apply with secrets from fnox"
+interactive = true
 env = { GOOGLE_OAUTH_ACCESS_TOKEN = "{{ exec(command='gcloud auth print-access-token --account petr.ruzicka@gmail.com') }}" }
 run = "fnox exec -- tofu apply"
 
 [tasks.tofu]
 description = "Run any tofu command with secrets from fnox (mise run tofu output)"
+interactive = true
 env = { GOOGLE_OAUTH_ACCESS_TOKEN = "{{ exec(command='gcloud auth print-access-token --account petr.ruzicka@gmail.com') }}" }
 run = "fnox exec -- tofu"
 
@@ -29,6 +33,7 @@ run = "fnox exec -- tofu"
 # (incl. old versions) after typing the bucket name and applies the plan: bucket + project + budget
 [tasks.destroy]
 description = "Delete all state files, the state bucket, project and budget (asks first)"
+interactive = true
 confirm = { message = "⚠️ Destroy gs://ruzickap-gcp-tfstate (incl. the state of other code), project ruzickap-gcp-tfstate and the budget?", default = "no" }
 env = { GOOGLE_OAUTH_ACCESS_TOKEN = "{{ exec(command='gcloud auth print-access-token --account petr.ruzicka@gmail.com') }}" }
 run = '''
