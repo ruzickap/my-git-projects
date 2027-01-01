@@ -60,7 +60,8 @@ flowchart LR
 
 The mise tasks set `GOOGLE_OAUTH_ACCESS_TOKEN` from
 `gcloud auth print-access-token --account petr.ruzicka@gmail.com` - the
-Application Default Credentials are not changed. fnox (`fnox.toml`) reads
+Application Default Credentials are not changed, and a task fails when
+`gcloud` fails (no fallback to them). fnox (`fnox.toml`) reads
 `TF_VAR_opentofu_encryption_passphrase` from AWS SSM Parameter Store
 (`my-aws` profile created by [`opentofu/aws`](../aws/)). There is no CI.
 
@@ -149,14 +150,15 @@ cd opentofu/gcp-bootstrap || exit
 mise run destroy
 ```
 
-`mise run destroy` asks:
+`mise run destroy`:
 
-1. mise confirmation (default "no")
-2. if the bucket holds any objects, it lists them (incl. old versions) and
-   deletes them only after you type the bucket name - **the point of no
-   return**: `tofu destroy` then runs without asking again, so the
-   resources are not left without their state files
-3. with an empty bucket, `tofu destroy` asks for "yes"
+1. asks for a mise confirmation (default "no")
+2. saves a destroy plan - fails (and deletes nothing) when fnox, the local
+   state or the Google access does not work
+3. lists the state files in the bucket (incl. old versions) and asks you to
+   type the bucket name - **the point of no return**
+4. deletes the state files and applies the saved destroy plan without asking
+   again, so the resources are not left without their state files
 
 It deletes the state files, the budget, the bucket and the project. The
 project stays "pending deletion" for 30 days and the project ID can not be
