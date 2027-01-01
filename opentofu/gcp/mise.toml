@@ -1,0 +1,37 @@
+[tools]
+opentofu = "1.13.14"
+fnox = "1.59.0"
+
+# fnox (fnox.toml) injects TF_VAR_* secrets from AWS SSM Parameter Store
+# GOOGLE_OAUTH_ACCESS_TOKEN: personal Google account without changing the Application Default Credentials,
+# the task fails when gcloud fails (no fallback to the Application Default Credentials)
+[tasks.init]
+description = "Run tofu init with secrets from fnox"
+interactive = true
+env = { GOOGLE_OAUTH_ACCESS_TOKEN = "{{ exec(command='gcloud auth print-access-token --account petr.ruzicka@gmail.com') }}" }
+run = "fnox exec -- tofu init"
+
+[tasks.plan]
+description = "Run tofu plan with secrets from fnox"
+interactive = true
+env = { GOOGLE_OAUTH_ACCESS_TOKEN = "{{ exec(command='gcloud auth print-access-token --account petr.ruzicka@gmail.com') }}" }
+run = "fnox exec -- tofu plan"
+
+[tasks.apply]
+description = "Run tofu apply with secrets from fnox"
+interactive = true
+env = { GOOGLE_OAUTH_ACCESS_TOKEN = "{{ exec(command='gcloud auth print-access-token --account petr.ruzicka@gmail.com') }}" }
+run = "fnox exec -- tofu apply"
+
+[tasks.destroy]
+description = "Delete the VM and project (asks first)"
+interactive = true
+confirm = { message = "⚠️ Destroy the VM project with the VM?", default = "no" }
+env = { GOOGLE_OAUTH_ACCESS_TOKEN = "{{ exec(command='gcloud auth print-access-token --account petr.ruzicka@gmail.com') }}" }
+run = "fnox exec -- tofu destroy"
+
+[tasks.tofu]
+description = "Run any tofu command with secrets from fnox (mise run tofu output)"
+interactive = true
+env = { GOOGLE_OAUTH_ACCESS_TOKEN = "{{ exec(command='gcloud auth print-access-token --account petr.ruzicka@gmail.com') }}" }
+run = "fnox exec -- tofu"

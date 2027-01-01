@@ -84,6 +84,14 @@ KeePassXC (see below); with mise active, just run `tofu init` and `tofu plan` /
   Identity Federation for `tofu-gcp.yml`, and the GCP budget alert. **Local**
   encrypted state, no CI - apply it before the code using the bucket. mise
   tasks use a gmail `GOOGLE_OAUTH_ACCESS_TOKEN`.
+- `opentofu/gcp/` - GCP project `gcp-vm-<YYMMDDhhmm>` with one free tier
+  `e2-micro` VM (no external IPv4 - it is charged; SSH over IPv6 with the
+  GitHub keys of `ruzickap`, IAP as backup) and
+  `roles/owner` for `tofu-ci` of `gcp-bootstrap`. State in the GCS bucket
+  of `opentofu/gcp-bootstrap` (no AWS in CI); fnox/mise tasks as `oci`, plus
+  a gmail `GOOGLE_OAUTH_ACCESS_TOKEN`. The first apply must run locally
+  (service accounts can not create projects without an organization). Must
+  stay in the GCP free tier.
 - Provider versions are **pinned exactly** in `main.tf` (e.g. `aws = 6.48.0`);
   Renovate bumps them. Keep `required_providers` blocks sorted (`keep-sorted`).
 - `opentofu/aws/` runs `tofu test` in CI (`tofu-aws-tests.yml`):
@@ -101,8 +109,9 @@ KeePassXC (see below); with mise active, just run `tofu init` and `tofu plan` /
 - The local `terraform_validate` pre-commit hook runs `terraform` by default,
   which can not read the encrypted `opentofu/aws` state - set
   `PCT_TFPATH=tofu` (as in CI).
-- CI applies `opentofu/cloudflare-github` (`tofu-cloudflare-github.yml`) and
-  `opentofu/oci` (`tofu-oci.yml`) automatically on push to `main` and on PRs
+- CI applies `opentofu/cloudflare-github` (`tofu-cloudflare-github.yml`),
+  `opentofu/oci` (`tofu-oci.yml`) and `opentofu/gcp` (`tofu-gcp.yml`)
+  automatically on push to `main` and on PRs
   labeled `tofu-apply`; the weekly schedule runs a drift check that opens an
   issue. Changing files there is a live infrastructure change.
 - On push to `main`, `tf-via-pr` applies the plan saved on the merged PR - a
