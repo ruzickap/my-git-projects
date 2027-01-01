@@ -3,8 +3,10 @@ locals {
   # Mailtrap API tokens for sending emails from mylabs.dev (SMTP password "user: api") - token name => SSM parameter name
   mailtrap_mylabs_dev_api_tokens = {
     # keep-sorted start
+    "andytrip.xvx.cz (ruzickap/andytrip.xvx.cz)"      = "/github/ruzickap/andytrip.xvx.cz/MAILTRAP_API_TOKEN"
     "gate-bracha.xvx.cz (ruzickap/ansible-openwrt)"   = "/github/ruzickap/ansible-openwrt/gate-bracha.xvx.cz/MSMTP_AUTH_PASSWORD"
     "gate.xvx.cz (ruzickap/ansible-openwrt)"          = "/github/ruzickap/ansible-openwrt/gate.xvx.cz/MSMTP_AUTH_PASSWORD"
+    "peru.xvx.cz (ruzickap/ansible-my_workstation)"   = "/github/ruzickap/ansible-my_workstation/peru.xvx.cz/MAILTRAP_API_TOKEN"
     "raspi.xvx.cz (ruzickap/ansible-raspberry-pi-os)" = "/github/ruzickap/ansible-raspberry-pi-os/ansible/MSMTP_AUTH_PASSWORD"
     # keep-sorted end
   }

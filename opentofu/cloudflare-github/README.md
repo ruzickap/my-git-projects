@@ -231,13 +231,15 @@ does not. The apply fails if Mailtrap asks for different records - update
 Each host sending emails gets its own never-expiring API token with Admin
 access to the `mylabs.dev` domain only (SMTP host `live.smtp.mailtrap.io`,
 user `api`, the token is the SMTP password). The tokens are written to SSM
-and read by `fnox` in the Ansible repositories:
+and read by `fnox` in the repositories that use them:
 
-| SSM parameter                                                             | Used by                            |
-|---------------------------------------------------------------------------|------------------------------------|
-| `/github/ruzickap/ansible-openwrt/gate.xvx.cz/MSMTP_AUTH_PASSWORD`        | `ruzickap/ansible-openwrt`         |
-| `/github/ruzickap/ansible-openwrt/gate-bracha.xvx.cz/MSMTP_AUTH_PASSWORD` | `ruzickap/ansible-openwrt`         |
-| `/github/ruzickap/ansible-raspberry-pi-os/ansible/MSMTP_AUTH_PASSWORD`    | `ruzickap/ansible-raspberry-pi-os` |
+| SSM parameter                                                             | Used by                                                    |
+|---------------------------------------------------------------------------|------------------------------------------------------------|
+| `/github/ruzickap/andytrip.xvx.cz/MAILTRAP_API_TOKEN`                     | `ruzickap/andytrip.xvx.cz`                                 |
+| `/github/ruzickap/ansible-my_workstation/peru.xvx.cz/MAILTRAP_API_TOKEN`  | `ruzickap/ansible-my_workstation`, `~/bin/pkgs_upgrade.sh` |
+| `/github/ruzickap/ansible-openwrt/gate.xvx.cz/MSMTP_AUTH_PASSWORD`        | `ruzickap/ansible-openwrt`                                 |
+| `/github/ruzickap/ansible-openwrt/gate-bracha.xvx.cz/MSMTP_AUTH_PASSWORD` | `ruzickap/ansible-openwrt`                                 |
+| `/github/ruzickap/ansible-raspberry-pi-os/ansible/MSMTP_AUTH_PASSWORD`    | `ruzickap/ansible-raspberry-pi-os`                         |
 
 Add a host by adding a line to `local.mailtrap_mylabs_dev_api_tokens`.
 To rotate a token, replace it:
