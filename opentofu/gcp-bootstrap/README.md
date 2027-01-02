@@ -74,8 +74,9 @@ The mise tasks set `GOOGLE_OAUTH_ACCESS_TOKEN` from
 Application Default Credentials are not changed, and a task fails when
 `gcloud` fails (no fallback to them). fnox (`fnox.toml`) reads
 `TF_VAR_opentofu_encryption_passphrase` from AWS SSM Parameter Store
-(`my-aws` profile created by [`opentofu/aws`](../aws/)). There is no CI for
-this module.
+(`my-aws` profile created by
+[`opentofu/aws-bootstrap`](../aws-bootstrap/)). There is no CI for this
+module.
 
 ### Outputs
 

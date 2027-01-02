@@ -1,13 +1,6 @@
-# Guards in main.tf:
-# - a bad KeePassXC export must not delete SSM parameters
-# - the container-image-scans DynamoDB table must stay in the AWS Always Free tier
-# The export is replaced with fixed CSV and the providers are mocked: no KeePassXC, AWS or ~/.aws writes.
+# Guards in main.tf: the container-image-scans DynamoDB table must stay in the AWS Always Free tier.
+# The providers are mocked: no AWS access.
 mock_provider "aws" {
-  mock_data "aws_partition" {
-    defaults = {
-      partition = "aws"
-    }
-  }
   # The alarm and the e-mail subscription validate the ARN
   mock_resource "aws_sns_topic" {
     defaults = {
@@ -15,53 +8,9 @@ mock_provider "aws" {
     }
   }
 }
-mock_provider "local" {}
-
-run "empty_group_fails" {
-  command = plan
-
-  override_data {
-    target = data.local_command.keepassxc_export
-    values = {
-      stdout = "Title,Username,Password,Notes\n"
-    }
-  }
-
-  expect_failures = [data.local_command.keepassxc_export]
-}
-
-run "duplicate_ssm_parameter_name_fails" {
-  command = plan
-
-  override_data {
-    target = data.local_command.keepassxc_export
-    values = {
-      stdout = <<-EOT
-        Title,Username,Password,Notes
-        aws_access_key_id,/test/duplicate,AKIAEXAMPLE,Access key
-        aws_secret_access_key,/test/duplicate,secret,Secret key
-        ruzicka_sbx01_aws_role_to_assume,/test/role,arn:aws:iam::123456789012:role/test,Role ARN
-      EOT
-    }
-  }
-
-  expect_failures = [aws_ssm_parameter.keepassxc]
-}
 
 run "dynamodb_stays_in_free_tier" {
   command = plan
-
-  override_data {
-    target = data.local_command.keepassxc_export
-    values = {
-      stdout = <<-EOT
-        Title,Username,Password,Notes
-        aws_access_key_id,/test/aws_access_key_id,AKIAEXAMPLE,Access key
-        aws_secret_access_key,/test/aws_secret_access_key,secret,Secret key
-        ruzicka_sbx01_aws_role_to_assume,/test/role,arn:aws:iam::123456789012:role/test,Role ARN
-      EOT
-    }
-  }
 
   assert {
     condition     = aws_dynamodb_table.container_image_scans.billing_mode == "PROVISIONED" && aws_dynamodb_table.container_image_scans.table_class == "STANDARD"

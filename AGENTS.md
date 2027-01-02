@@ -55,20 +55,25 @@ Both modules use [mise](https://mise.jdx.dev/) (`mise.toml`), which pins the
 AWS SSM Parameter Store via `fnox exec` wrapped in mise tasks - run
 `mise run init` / `mise run plan` / `mise run apply` (or the generic
 `mise run tofu <args>`, e.g. `mise run tofu output`) there (the archived
-`mise-env-fnox` plugin is no longer used). `aws` reads its secrets from
-KeePassXC (see below); with mise active, just run `tofu init` and `tofu plan` /
-`tofu apply` inside that module dir.
+`mise-env-fnox` plugin is no longer used). Only `aws-bootstrap` reads its
+secrets from KeePassXC (see below); with mise active, just run `tofu init`
+and `tofu plan` / `tofu apply` inside that module dir.
 
-- `opentofu/aws/` - **local** state, **encrypted** with the SHA-512 hash of the
-  KeePassXC password (`TF_VAR_keepassxc_password`, exported by the mise `enter`
-  hook which prompts for it). Reads `~/Documents/secrets/keepass2.kdbx` (+
-  `keepass.key`) via `keepassxc-cli` + `yq`: every entry of the group
-  `aws-ssm-parameter-store` becomes an SSM parameter, the `[default]` AWS CLI
-  profile values come from entries of the same group. Must be applied
-  **first**: it provisions the `aws-cli` IAM user and writes the
-  `~/.aws/credentials` / `~/.aws/config` `[my-aws]` profile that the other
-  module depends on. First-ever apply needs a manual bootstrap (temporary admin
-  key) - see `opentofu/aws/README.md`.
+- `opentofu/aws-bootstrap/` - **local** state, **encrypted** with the SHA-512
+  hash of the KeePassXC password (`TF_VAR_keepassxc_password`, exported by the
+  mise `enter` hook which prompts for it), no CI. S3 state bucket, monthly
+  budget, GitHub OIDC provider + `GitHubOidc-ruzickap-my-git-projects` role,
+  `aws-cli` IAM user and the `~/.aws/credentials` / `~/.aws/config` files
+  (`[my-aws]` + `[default]` from KeePassXC entries). Reads
+  `~/Documents/secrets/keepass2.kdbx` (+ `keepass.key`) via `keepassxc-cli` +
+  `yq`: every entry of the group `aws-ssm-parameter-store` becomes an SSM
+  parameter. Must be applied
+  **first** - every other module depends on the `my-aws` profile and bucket.
+  First-ever apply needs a manual bootstrap (temporary admin key) - see
+  `opentofu/aws-bootstrap/README.md`.
+- `opentofu/aws/` - the `container-image-scans` DynamoDB / Cognito resources.
+  Same S3 backend, passphrase and fnox/mise tasks as `oci`, no KeePassXC. CI:
+  `tofu-aws.yml`. Must stay in the AWS Always Free tier.
 - `opentofu/cloudflare-github/` - **encrypted** S3 remote state (AES-GCM via
   PBKDF2). Requires `TF_VAR_opentofu_encryption_passphrase`; without it `tofu
   init` against existing state will fail.
@@ -76,7 +81,7 @@ KeePassXC (see below); with mise active, just run `tofu init` and `tofu plan` /
   (S3 compatible API). Same S3 backend, passphrase and fnox/mise tasks as
   `cloudflare-github`; the OCI API private key (`OCI_PRIVATE_KEY`) comes from
   SSM `/account/oci/ruzickap/api-key/oci_private_key` (one-line PEM with
-  literal `\n`, synced from KeePassXC by `opentofu/aws`). CI:
+  literal `\n`, synced from KeePassXC by `opentofu/aws-bootstrap`). CI:
   `tofu-oci.yml`. Must stay in OCI Always Free (home region precondition).
 - `opentofu/gcp-bootstrap/` - GCP project `gcp-bootstrap-<YYMMDDhhmm>` + GCS
   bucket `ruzickap-gcp-tfstate` (state of GCP code, one prefix per consumer
@@ -94,23 +99,25 @@ KeePassXC (see below); with mise active, just run `tofu init` and `tofu plan` /
   stay in the GCP free tier.
 - Provider versions are **pinned exactly** in `main.tf` (e.g. `aws = 6.48.0`);
   Renovate bumps them. Keep `required_providers` blocks sorted (`keep-sorted`).
-- `opentofu/aws/` runs `tofu test` in CI (`tofu-aws-tests.yml`):
-  `main.tftest.hcl` checks the KeePassXC -> SSM guards and that the DynamoDB
-  table stays in the AWS free tier, with mocked providers. `cloudflare-github`
-  has no automated tests (it touches live infra).
+- `tofu-aws-tests.yml` runs `tofu test` with mocked providers in
+  `opentofu/aws/` (DynamoDB stays in the AWS free tier) and
+  `opentofu/aws-bootstrap/` (KeePassXC -> SSM guards). That is the only CI of
+  `aws-bootstrap` - never plan or apply it in CI (local state + KeePassXC).
+  `cloudflare-github` has no automated tests (it touches live infra).
 
 ## Gotchas worth knowing
 
-- `local_sensitive_file` in `opentofu/aws/` **fully owns** `~/.aws/credentials`
-  and `~/.aws/config`. A `tofu apply` overwrites any manual edits to those
-  files. Both modules' `[default]` profile points at a *different* AWS account
-  whose creds come from KeePassXC entries (read by `opentofu/aws/`) and are not
+- `local_sensitive_file` in `opentofu/aws-bootstrap/` **fully owns**
+  `~/.aws/credentials` and `~/.aws/config`. A `tofu apply` overwrites any
+  manual edits to those files. The `[default]` profile points at a *different*
+  AWS account whose creds come from KeePassXC entries and are not
   module-managed.
 - The local `terraform_validate` pre-commit hook runs `terraform` by default,
-  which can not read the encrypted `opentofu/aws` state - set
+  which can not read the encrypted `opentofu/aws-bootstrap` state - set
   `PCT_TFPATH=tofu` (as in CI).
-- CI applies `opentofu/cloudflare-github` (`tofu-cloudflare-github.yml`),
-  `opentofu/oci` (`tofu-oci.yml`) and `opentofu/gcp` (`tofu-gcp.yml`)
+- CI applies `opentofu/aws` (`tofu-aws.yml`), `opentofu/cloudflare-github`
+  (`tofu-cloudflare-github.yml`), `opentofu/oci` (`tofu-oci.yml`) and
+  `opentofu/gcp` (`tofu-gcp.yml`)
   automatically on push to `main` and on PRs
   labeled `tofu-apply`; the weekly schedule runs a drift check that opens an
   issue. Changing files there is a live infrastructure change.

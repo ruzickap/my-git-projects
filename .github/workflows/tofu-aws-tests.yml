@@ -1,5 +1,6 @@
 ---
-# GitHub Actions workflow for OpenTofu tests on the AWS bootstrap module
+# GitHub Actions workflow for OpenTofu tests on the AWS modules (mocked providers only)
+# aws-bootstrap is never planned or applied in CI - its state and KeePassXC stay local
 name: tofu-aws-tests
 
 on:
@@ -9,7 +10,8 @@ on:
       - main
     paths:
       - opentofu/aws/**
-      - "!opentofu/aws/README.md"
+      - opentofu/aws-bootstrap/**
+      - "!opentofu/aws*/README.md"
 
 permissions: {}
 
@@ -19,6 +21,9 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read # Required to checkout repository.
+    strategy:
+      matrix:
+        module: [aws, aws-bootstrap]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -29,11 +34,13 @@ jobs:
           tofu_wrapper: false
 
       - name: Run tofu tests
-        working-directory: opentofu/aws
+        working-directory: opentofu/${{ matrix.module }}
         env:
           # The state/plan encryption configuration is evaluated during "tofu init".
-          # No state exists in CI - any value works (the passphrase is its SHA-512 hash).
+          # No state exists in CI - any value works.
           TF_VAR_keepassxc_password: xxxxxxxxxxxxxxxx
+          TF_VAR_opentofu_encryption_passphrase: xxxxxxxxxxxxxxxx
+        # No S3 backend (AWS access) - the tests use mocked providers
         run: |
-          tofu init
+          tofu init -backend=false
           tofu test
