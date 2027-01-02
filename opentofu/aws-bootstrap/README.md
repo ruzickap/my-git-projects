@@ -367,6 +367,26 @@ tofu apply
 Always check the `to destroy` count in `tofu plan` - deleting an SSM parameter
 is permanent, including its version history.
 
+## Troubleshooting
+
+### `No valid credential sources found` after a change of the `~/.aws` files
+
+A change of the content of `~/.aws/credentials` (header, access key,
+`[default]` values) replaces the file: OpenTofu deletes it and the AWS calls
+of the same apply fail, because the `my-aws` credentials are gone. Run the
+apply again with the `aws-cli` key from the local state - it recreates the
+file:
+
+```bash
+eval "$(tofu show -json | jq -r '.values.root_module.resources[] | select(.address == "aws_iam_access_key.this") | "export AWS_ACCESS_KEY_ID=\(.values.id) AWS_SECRET_ACCESS_KEY=\(.values.secret)"')"
+env -u AWS_PROFILE AWS_CONFIG_FILE=/dev/null AWS_SHARED_CREDENTIALS_FILE=/dev/null tofu apply
+unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
+```
+
+`AWS_CONFIG_FILE=/dev/null` is needed too - otherwise the provider reads the
+`[default]` profile (assume role) from `~/.aws/config`, whose credentials are
+in the missing file.
+
 ## Changing the KeePassXC password
 
 The KeePassXC password also encrypts the state, so the state must be

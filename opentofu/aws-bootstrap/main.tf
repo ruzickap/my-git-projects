@@ -118,6 +118,8 @@ resource "aws_iam_user_policy_attachment" "this" {
 }
 
 # [default] profile = RUZICKA_SBX01 AWS account (not managed by this module) - values from the KeePassXC entries (Title)
+# shortcut: a content change replaces the file (delete + create) and the AWS calls of the same apply then fail
+# without credentials - recovery in README.md (Troubleshooting), upgrade if the content changes often
 resource "local_sensitive_file" "aws_credentials" {
   filename             = local.aws_credentials_file
   file_permission      = "0600"
