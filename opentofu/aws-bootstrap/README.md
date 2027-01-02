@@ -393,9 +393,10 @@ The KeePassXC password also encrypts the state, so the state must be
 re-encrypted after changing it. The state stores the key metadata under the
 key provider name (`key_provider.pbkdf2.main`), so the old key must use that
 name as `encrypted_metadata_alias` and the new `main` key needs a new alias -
-keep the new alias in `main.tf` for good. Add the old password as a `fallback`
-key provider, run `tofu apply` (the state is written with the new key) and
-remove the fallback again:
+keep the new alias in `main.tf` for good. **Replace** the existing `main` key
+provider and `state` block with the ones below and add the `old` key provider
+and method (the old password), run `tofu apply` (the state is written with the
+new key) and remove the `old` ones again:
 
 ```hcl
 key_provider "pbkdf2" "main" {
