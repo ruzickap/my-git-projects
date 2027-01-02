@@ -1,26 +1,25 @@
 [tools]
 opentofu = "1.13.13"
-yq = "4.55.1"
+fnox = "1.59.0"
 
+# AWS credentials for the S3 backend and fnox
 [env]
 AWS_PROFILE = "my-aws"
 AWS_REGION = "eu-central-1"
 
-# Ask for the KeePass password (~/Documents/secrets/keepass2.kdbx + keepass.key) and verify it
-# TF_VAR_keepassxc_password is used by OpenTofu: KeePassXC access + state/plan encryption (SHA-512 of the password)
-[hooks.enter]
-shell = "zsh"
-script = '''
-read -rs "TF_VAR_keepassxc_password?🔑 KeePass password for ~/Documents/secrets/keepass2.kdbx: " && echo
-export TF_VAR_keepassxc_password
-if printf '%s\n' "$TF_VAR_keepassxc_password" | keepassxc-cli db-info --quiet --key-file ~/Documents/secrets/keepass.key ~/Documents/secrets/keepass2.kdbx > /dev/null 2>&1; then
-  echo "✅ KeePass password is correct"
-else
-  echo "❌ Wrong KeePass password"
-fi
-'''
+# fnox (fnox.toml) injects TF_VAR_* secrets from AWS SSM Parameter Store
+[tasks.init]
+description = "Run tofu init with secrets from fnox"
+run = "fnox exec -- tofu init"
 
-# mise does not track variables exported by hooks - unset them when leaving
-[hooks.leave]
-shell = "zsh"
-script = "unset TF_VAR_keepassxc_password"
+[tasks.plan]
+description = "Run tofu plan with secrets from fnox"
+run = "fnox exec -- tofu plan"
+
+[tasks.apply]
+description = "Run tofu apply with secrets from fnox"
+run = "fnox exec -- tofu apply"
+
+[tasks.tofu]
+description = "Run any tofu command with secrets from fnox (mise run tofu output)"
+run = "fnox exec -- tofu"

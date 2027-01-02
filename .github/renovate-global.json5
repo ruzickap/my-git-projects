@@ -131,6 +131,15 @@
       platformAutomerge: false,
     },
     {
+      // Same as above - tofu-aws.yml applies the plan saved on the PR
+      description: "Merge OpenTofu aws provider updates as a PR after the tofu plan check passes",
+      matchManagers: ["terraform"],
+      matchFileNames: ["opentofu/aws/**"],
+      automergeType: "pr",
+      groupName: "opentofu aws",
+      platformAutomerge: false,
+    },
+    {
       // No release timestamps here; skip to silence the warning. ghcr.io/quay.io
       // still warn: matching "docker" would drop the Docker Hub cooldown too.
       description: "Skip minimumReleaseAge for git-based datasources without timestamps",

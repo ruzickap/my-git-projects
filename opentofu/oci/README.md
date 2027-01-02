@@ -16,7 +16,8 @@ This project provisions and manages:
   rules
 - **Budget Alert** - e-mail alert on any actual cost
 
-State is stored in the AWS S3 bucket managed by [`opentofu/aws`](../aws/),
+State is stored in the AWS S3 bucket managed by
+[`opentofu/aws-bootstrap`](../aws-bootstrap/),
 **encrypted** using OpenTofu state encryption (the plan files too).
 
 ## Architecture
@@ -56,14 +57,14 @@ The `oci` provider uses API key authentication:
 
 [fnox](https://github.com/jdx/fnox) (`fnox.toml`) reads the secrets from AWS
 SSM Parameter Store (`eu-central-1`) using the `my-aws` profile created by
-[`opentofu/aws`](../aws/):
+[`opentofu/aws-bootstrap`](../aws-bootstrap/):
 
 | Environment variable                    | SSM parameter                                                                            |
 |-----------------------------------------|------------------------------------------------------------------------------------------|
 | `OCI_PRIVATE_KEY`                       | `/account/oci/ruzickap/api-key/oci_private_key`                                          |
 | `TF_VAR_opentofu_encryption_passphrase` | `/github/ruzickap/my-git-projects/actions-secrets/TF_VAR_opentofu_encryption_passphrase` |
 
-`/account/oci/ruzickap/api-key/oci_private_key` is created by `opentofu/aws`
+`/account/oci/ruzickap/api-key/oci_private_key` is created by `opentofu/aws-bootstrap`
 from the KeePassXC entry `aws-ssm-parameter-store/oci_private_key`. The PEM
 is stored in **one line** with line breaks as literal `\n` - the `oci`
 provider converts them back to line breaks.
@@ -108,10 +109,10 @@ tier:
 
 ## Prerequisites
 
-### Apply the `opentofu/aws` Module First
+### Apply the `opentofu/aws-bootstrap` Module First
 
 The `my-aws` AWS CLI profile and the SSM parameter with the OCI private key
-are created by [`opentofu/aws`](../aws/).
+are created by [`opentofu/aws-bootstrap`](../aws-bootstrap/).
 
 ### Create the OCI API Key
 
@@ -139,7 +140,7 @@ are created by [`opentofu/aws`](../aws/).
    unset KEEPASS_PASSWORD
    ```
 
-3. Apply `opentofu/aws` to push the entry to SSM Parameter Store.
+3. Apply `opentofu/aws-bootstrap` to push the entry to SSM Parameter Store.
 
 ## Run OpenTofu
 

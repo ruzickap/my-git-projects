@@ -8,36 +8,52 @@ provider configuration.
 
 ## Modules
 
-| Directory                                 | Description                                                                                         |
-|-------------------------------------------|-----------------------------------------------------------------------------------------------------|
-| [`aws`](aws/)                             | AWS IAM: `aws-cli` user, S3 state bucket, GitHub Actions OIDC, SSM from KeePassXC, DynamoDB/Cognito |
-| [`cloudflare-github`](cloudflare-github/) | Cloudflare, GitHub, UptimeRobot (secrets read from AWS SSM)                                         |
+| Directory                                 | Description                                                                                           |
+|-------------------------------------------|-------------------------------------------------------------------------------------------------------|
+| [`aws-bootstrap`](aws-bootstrap/)         | AWS `aws-cli` user + `~/.aws` files, S3 state bucket, GitHub Actions OIDC, budget, SSM from KeePassXC |
+| [`aws`](aws/)                             | AWS DynamoDB/Cognito (container-image-scans)                                                          |
+| [`cloudflare-github`](cloudflare-github/) | Cloudflare, GitHub, UptimeRobot (secrets read from AWS SSM)                                           |
 
 The `cloudflare-github` module stores state **encrypted** (AES-GCM with PBKDF2
-key) in an AWS S3 bucket (`ruzickap-my-git-projects-opentofu-state-files`). The
-`aws` module uses a **local** state file, **encrypted** with the SHA-512 hash of
-the KeePassXC password.
+key) in an AWS S3 bucket (`ruzickap-my-git-projects-opentofu-state-files`).
+The `aws` and `oci` modules use the same bucket and passphrase. The
+`aws-bootstrap` module uses a **local** state file, **encrypted** with the
+SHA-512 hash of the
+KeePassXC password.
 
 ## Module Dependency Order
 
-The `aws` module **must be applied first** -- it provisions the `aws-cli` IAM
-user and writes the `my-aws` profile to the standard `~/.aws/credentials` and
-`~/.aws/config` files. The `cloudflare-github` module depends on this profile
-(`AWS_PROFILE` is set in `mise.toml`).
+The `aws-bootstrap` module **must be applied first** -- it provisions the S3
+state bucket and the `aws-cli` IAM user and writes the `my-aws` profile to the
+standard `~/.aws/credentials` and `~/.aws/config` files. The other modules
+depend on this profile (`AWS_PROFILE` is set in `mise.toml`).
 
-The `aws` module reads its secrets - the SSM parameters and the `[default]` AWS
-CLI profile (a separate account not managed by the module) - from the KeePassXC
-database `~/Documents/secrets/keepass2.kdbx` (key file
-`~/Documents/secrets/keepass.key`), group `aws-ssm-parameter-store`. It requires
-the KeePassXC password, which the mise `enter` hook in `opentofu/aws` asks for:
+Only the `aws-bootstrap` module (SSM parameters, `[default]` AWS CLI profile)
+reads secrets from the KeePassXC database
+`~/Documents/secrets/keepass2.kdbx` (key file `~/Documents/secrets/keepass.key`),
+group `aws-ssm-parameter-store`. It requires the KeePassXC password, which
+its mise `enter` hook asks for:
 
 ```bash
 read -rs TF_VAR_keepassxc_password && export TF_VAR_keepassxc_password
 ```
 
-See [`aws/README.md`](aws/README.md) for the KeePassXC entries and the
-bootstrap.
+See [`aws-bootstrap/README.md`](aws-bootstrap/README.md) for the bootstrap and
+the KeePassXC entries.
 
-```text
-opentofu/aws  ──►  opentofu/cloudflare-github
+```mermaid
+flowchart LR
+  bootstrap(["🔑 opentofu/aws-bootstrap<br/>local state, KeePassXC"])
+  aws["☁️ opentofu/aws<br/>CI: tofu-aws.yml"]
+  cf["🌐 opentofu/cloudflare-github<br/>CI: tofu-cloudflare-github.yml"]
+  oci["🗄️ opentofu/oci<br/>CI: tofu-oci.yml"]
+
+  bootstrap -- "S3 state bucket, my-aws profile, SSM, OIDC" --> aws
+  bootstrap -- "S3 state bucket, my-aws profile, SSM, OIDC" --> cf
+  bootstrap -- "S3 state bucket, my-aws profile, SSM, OIDC" --> oci
+
+  classDef ext fill:#fde68a,stroke:#b45309,color:#000
+  classDef svc fill:#bfdbfe,stroke:#1d4ed8,color:#000
+  class bootstrap ext
+  class aws,cf,oci svc
 ```

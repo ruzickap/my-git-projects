@@ -67,7 +67,7 @@ The parameter names are the `name` / `arn` arguments in `aws.tf`:
 `/github/<repo>/actions-secrets/<SECRET>` (per repository),
 `/github/shared/actions-secrets/<SECRET>` (shared) and
 `/xvx.cz/<app>/BASIC_AUTH_*` (Basic Auth Workers). Most of them are created
-from KeePassXC by the [`opentofu/aws`](../aws/) module.
+from KeePassXC by the [`opentofu/aws-bootstrap`](../aws-bootstrap/) module.
 
 ### Outputs
 
@@ -256,25 +256,27 @@ GitHub Actions secrets are read from AWS SSM Parameter Store at
 
 The AWS provider uses the `my-aws` profile from the standard
 `~/.aws/credentials` and `~/.aws/config` files (the `AWS_PROFILE` env var is
-set in `mise.toml`), provisioned by the [`opentofu/aws`](../aws/) module.
+set in `mise.toml`), provisioned by the [`opentofu/aws-bootstrap`](../aws-bootstrap/) module.
 
-The `aws-cli` IAM user is managed in the separate [`opentofu/aws`](../aws/) module.
+The `aws-cli` IAM user is managed in the separate
+[`opentofu/aws-bootstrap`](../aws-bootstrap/) module.
 
 ## Prerequisites
 
-### Apply the `opentofu/aws` Module First
+### Apply the `opentofu/aws-bootstrap` Module First
 
 The AWS provider in this module uses the `my-aws` profile from the standard
 `~/.aws/credentials` file (the `AWS_PROFILE` env var is set in `mise.toml`).
-The profile is created by the [`opentofu/aws`](../aws/) module. You **must**
-run `tofu apply` there before initializing this module, otherwise the AWS
-provider fails with:
+The profile is created by the [`opentofu/aws-bootstrap`](../aws-bootstrap/)
+module. You **must** run `tofu apply` there before initializing this module,
+otherwise the AWS provider fails with:
 
 ```text
 Error: failed to get shared config profile, my-aws
 ```
 
-See the [`opentofu/aws` README](../aws/README.md) for bootstrap instructions.
+See the [`opentofu/aws-bootstrap` README](../aws-bootstrap/README.md) for
+bootstrap instructions.
 
 ### Create Cloudflare Account API Token
 
@@ -322,7 +324,7 @@ The Mailtrap provider needs one token created by hand (it creates the rest):
    unset KEEPASS_PASSWORD MAILTRAP_API_TOKEN
    ```
 
-4. Run `tofu apply` in [`opentofu/aws`](../aws/) to push the entry to SSM
+4. Run `tofu apply` in [`opentofu/aws-bootstrap`](../aws-bootstrap/) to push the entry to SSM
    Parameter Store
 
 ## Run OpenTofu
@@ -352,7 +354,7 @@ Without mise / fnox:
 # The only TF_VAR_* variable required
 export TF_VAR_opentofu_encryption_passphrase="..."
 
-# Ensure the my-aws profile exists (created by opentofu/aws)
+# Ensure the my-aws profile exists (created by opentofu/aws-bootstrap)
 export AWS_PROFILE=my-aws
 
 tofu init
@@ -403,7 +405,7 @@ apk add --no-cache curl jq opentofu
 
 export TF_VAR_opentofu_encryption_passphrase="..."
 
-# Ensure the my-aws profile exists (created by opentofu/aws)
+# Ensure the my-aws profile exists (created by opentofu/aws-bootstrap)
 export AWS_PROFILE=my-aws
 
 tofu init
